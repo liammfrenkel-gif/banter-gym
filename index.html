@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Banter Gym">
+<meta name="theme-color" content="#1c0e0c">
+<title>Banter Gym</title>
+<meta name="claude:search" content="A phone-friendly banter trainer on a comedy-club stage with eight games: Comeback Club (write a comeback, pick the reply that suits who you are talking to), Word Chain (three associations a word), Split It, Compliment Upgrade, Box It In (bounded questions, no absolutes), Role Play Ladder (judgment, label, role), Double Answer (short answer first, detail when asked) and Read the Room (who would a line land with). Like an improv or conversation-skills game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a playful game, a little late-night swagger
+   IDEA a comedy club stage: brick wall, sweeping spotlight, a crowd that reacts
+   PICTURE the lit stage with their line in a speech bubble, a silhouetted crowd that laughs, groans or goes quiet
+   COLOUR night #1c0e0c, brick #8a2a1e, warm spotlight #fff3d1, marquee gold #ffcf3f, white bubbles
+   TYPE Bungee for marquee lettering + Rubik for text
+   LAYOUT one phone column: bar, stage, your comeback, reply bubbles, feedback; centred up to 560px on wider screens */
+:root{color-scheme:dark;--night:#1c0e0c;--wall:#8a2a1e;--light:#fff3d1;--gold:#ffcf3f;--ink:#1d1412;--soft:#f2d8cc;--panel:#2c1613;--red:#ff6b5b;--spring:cubic-bezier(.34,1.56,.64,1)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;height:100%;overflow:hidden}
+body{margin:0;background:var(--night);color:#fff;font:16px/1.5 Rubik,system-ui,-apple-system,sans-serif;overflow:hidden;height:100%;overscroll-behavior:none;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+textarea,input{-webkit-user-select:text;user-select:text}
+.wrap{max-width:560px;margin:0 auto;height:var(--vh,100dvh);display:flex;flex-direction:column}
+.top,#main{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+#main{flex:1;min-height:0;overflow-y:auto;overflow-x:clip;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:max(24px,env(safe-area-inset-bottom));scrollbar-width:none}
+#main::-webkit-scrollbar{display:none}
+body:not([data-scr=home]) .stage{min-height:0;padding:16px 16px 64px}
+body:not([data-scr=home]) .crowd{height:58px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding-top:max(10px,env(safe-area-inset-top));padding-bottom:10px;flex:none}
+.logo{font-family:Bungee,Impact,sans-serif;font-size:21px;color:var(--gold);line-height:1;white-space:nowrap}
+#hdrBtn{margin-left:auto}
+.pills{display:flex;gap:6px;order:3;width:100%}
+.pill{background:#ffffff17;border-radius:999px;padding:4px 10px;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums;display:inline-block}
+.pill b{color:var(--gold)}
+.pill.bump{animation:bump .5s var(--spring)}
+button,textarea{font:inherit}
+button{cursor:pointer;border:0;-webkit-appearance:none}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.ghost{background:#ffffff17;color:#fff;border-radius:999px;padding:0 14px;min-height:44px;font-weight:500}
+.stage{position:relative;border-radius:22px;overflow:hidden;min-height:300px;padding:26px 18px 96px;display:flex;flex-direction:column;justify-content:center;isolation:isolate}
+.stage>svg{position:absolute;left:0;width:100%;z-index:-1}
+.bg{top:0;height:100%}
+.crowd{bottom:0;height:86px;z-index:1!important}
+.spot{transform-box:view-box;transform-origin:200px -20px;transition:opacity .5s}
+.sway{animation:sway 7s ease-in-out infinite}
+.stage.enter .sway{animation:sweep .9s cubic-bezier(.2,.8,.2,1) both,sway 7s ease-in-out .9s infinite}
+.stage.cricket .spot{opacity:.3}
+.stage.ouch{animation:shake .45s}
+.stage.ouch::after{content:"";position:absolute;inset:0;background:var(--red);opacity:0;animation:flash .5s;pointer-events:none;z-index:3}
+.ctx{color:var(--light);font-size:14px;margin:0 0 10px;text-shadow:0 1px 2px #0008}
+.them{background:#fff;color:var(--ink);font-size:clamp(19px,5.4vw,23px);line-height:1.3;font-weight:500;padding:16px 18px;border-radius:22px 22px 22px 6px;max-width:94%;box-shadow:0 10px 0 -4px #0003;text-wrap:balance;transform-origin:0 100%;animation:pop .5s var(--spring) both}
+.typing{display:inline-flex;gap:6px;padding:16px 18px;width:auto}
+.typing i{width:9px;height:9px;border-radius:50%;background:#8a2a1e;animation:dot 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+.who{font-size:13px;font-weight:700;color:#8a2a1e;display:block;margin-bottom:2px}
+.fx{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}
+.fx.flash::after{content:"";position:absolute;inset:0;background:var(--red);animation:flash .5s forwards}
+.ha{position:absolute;bottom:22%;font-family:Bungee,Impact,sans-serif;color:var(--gold);font-size:22px;text-shadow:0 2px 0 #000a;animation:rise 1.4s ease-out forwards}
+.ha.soft{color:var(--soft);font-family:Rubik,sans-serif;font-style:italic;font-size:16px}
+.ha.bad{color:var(--red)}
+.cf{position:absolute;top:-12px;width:8px;height:12px;border-radius:2px;animation:fall 1.6s cubic-bezier(.3,.6,.6,1) forwards}
+.endscore{font-family:Bungee,Impact,sans-serif;font-size:clamp(56px,18vw,84px);line-height:1;color:var(--gold);text-shadow:0 4px 0 #0006;font-variant-numeric:tabular-nums}
+.rank{font-family:Bungee,Impact,sans-serif;font-size:22px;color:#fff;margin-top:6px;display:inline-block;animation:stamp .6s var(--spring) .9s both}
+.sub{color:var(--light);font-size:15px;margin-top:6px}
+.panel{margin-top:16px;background:var(--panel);border-radius:20px;padding:16px;border:1px solid #ffffff1a;animation:up .45s var(--spring) both}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.ph label{font-weight:700;font-size:17px}
+.ring{position:relative;width:46px;height:46px;flex:none}
+.ring svg{width:46px;height:46px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:5}
+.ring .tr{stroke:#ffffff1f}
+.ring .pr{stroke:var(--gold);stroke-linecap:round;stroke-dasharray:113.1}
+.ring span{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-variant-numeric:tabular-nums;font-size:15px}
+.ring.low .pr{stroke:var(--red)}
+.ring.low{animation:beat 1s infinite}
+textarea{width:100%;background:#fff;color:var(--ink);border:0;border-radius:16px 16px 6px 16px;padding:12px 14px;font-size:16px;line-height:1.4;resize:none;min-height:76px}
+.hintbtn{background:none;color:var(--gold);padding:10px 0;min-height:44px;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.hint{margin:0 0 4px;color:var(--soft);font-size:15px;animation:up .35s ease both}
+.hint b{color:#fff}
+.minebub{margin:16px 0 0 auto;max-width:92%;background:var(--gold);color:var(--ink);border-radius:20px 20px 6px 20px;padding:12px 16px;font-size:16px;line-height:1.35;animation:pop .45s var(--spring) both;transform-origin:100% 100%}
+.minebub .who{color:#6b2a20}
+.rep{margin:0 0 0 auto;max-width:92%;background:var(--gold);color:var(--ink);border-radius:20px 20px 6px 20px;padding:12px 16px;font-size:17px;line-height:1.35;font-weight:500;box-shadow:0 10px 0 -4px #0003;animation:pop .45s var(--spring) both;transform-origin:100% 100%}
+.rep .who{color:#6b2a20}
+.rungs{display:grid;gap:6px;margin-top:14px}
+.rung{display:grid;grid-template-columns:86px 1fr;gap:10px;align-items:center;min-height:40px;padding:6px 12px;border-radius:12px;background:#0006;border:2px solid #fff3d122;color:var(--light);font-size:14px;line-height:1.3}
+.rung b{font-family:Bungee,Impact,sans-serif;font-size:12px;letter-spacing:.04em;color:var(--gold)}
+.rung.on{border-color:var(--gold);background:#0009}
+.rtiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 14px}
+.rt{min-height:68px;padding:10px;border-radius:16px;background:var(--panel);color:var(--light);border:2px solid #fff3d133;font-size:16px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;animation:up .45s var(--spring) both;animation-delay:calc(var(--i)*70ms);transition:background .2s,color .2s,transform .15s}
+.rt[aria-pressed=true]{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.rt:active{transform:scale(.97)}
+.rt small{font-size:12px;font-weight:500}
+.rt.ok{box-shadow:0 0 0 3px #7ddc8a}
+.rt.no{box-shadow:0 0 0 3px var(--red);opacity:.8}
+.rt:disabled{animation:none}
+.prompt{color:var(--soft);margin:16px 0 0;font-size:15px}
+.opts{display:grid;gap:10px;margin:10px 0 0;padding:0;list-style:none}
+.opts li{animation:up .45s var(--spring) both;animation-delay:calc(var(--i)*90ms)}
+.opts.done li{animation:none}
+.opt{width:100%;text-align:left;background:#fff;color:var(--ink);border-radius:20px 20px 6px 20px;padding:13px 16px;min-height:52px;font-size:16px;line-height:1.35;box-shadow:0 3px 0 #0005;transition:transform .15s,background .3s,opacity .3s}
+.opt:active{transform:scale(.97)}
+.opt[disabled]{cursor:default}
+.done .opt{opacity:.5}
+.done .opt.best{opacity:1;background:var(--gold);animation:bump .55s var(--spring)}
+.done .opt.mine{opacity:1;outline:3px solid #fff;outline-offset:2px}
+.done .opt.mine.mean{background:#ffd0ca;animation:shake .45s}
+.tag{display:block;font-size:13px;font-weight:700;margin-top:4px;color:#6b2a20}
+.verdict{font-family:Bungee,Impact,sans-serif;font-size:26px;line-height:1.1;color:var(--gold);display:inline-block;animation:stamp .5s var(--spring) both}
+.verdict.v3{color:var(--red)}
+.verdict.v2{color:var(--soft)}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#ffffff14;border-radius:999px;padding:4px 12px;font-size:14px;margin:10px 0 6px;font-weight:500}
+.panel p{margin:6px 0;color:var(--soft)}
+.panel p strong{color:#fff}
+.cmp{margin-top:14px;padding-top:14px;border-top:1px solid #ffffff1a}
+.cmp h3{margin:0 0 4px;font-size:17px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.seg button{background:#ffffff17;color:#fff;border-radius:14px;min-height:52px;padding:6px;font-weight:500;line-height:1.2;font-size:15px}
+.seg button small{display:block;color:var(--gold);font-size:13px}
+.go{display:block;width:100%;margin-top:14px;background:var(--gold);color:var(--ink);font-weight:700;font-size:17px;min-height:52px;border-radius:16px;transition:transform .15s}
+.go:active{transform:scale(.97)}
+.row{display:flex;gap:10px;margin-top:12px}
+.row>*{flex:1;margin-top:0}
+.row .ghost{border-radius:16px;min-height:52px}
+.log{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}
+.log li{background:var(--panel);border-radius:14px;padding:10px 14px;font-size:15px;animation:up .4s ease both;animation-delay:calc(var(--i)*60ms + 1s)}
+.log .l1{display:flex;gap:10px;align-items:baseline}
+.log .l1 span{flex:1;color:var(--soft)}
+.log b{white-space:nowrap;font-size:14px}
+.log .l2{color:#fff;margin-top:4px;font-size:14px}
+.mission{background:var(--gold);color:var(--ink);border-radius:20px;padding:16px;margin-top:16px;animation:up .5s var(--spring) 1.2s both}
+.mission h3{margin:0;font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:19px}
+.mission p{margin:6px 0 0;color:var(--ink)}
+.mission button{margin-top:12px;background:var(--ink);color:#fff;border-radius:14px;min-height:48px;padding:0 16px;font-weight:700;width:100%}
+.sheet{position:fixed;inset:0;background:#000a;z-index:9;display:flex;align-items:flex-end;justify-content:center;animation:fade .25s both}
+.sheet[hidden]{display:none}
+.card{background:var(--night);width:100%;max-width:560px;max-height:88%;overflow:auto;border-radius:22px 22px 0 0;padding:20px max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));border-top:1px solid #ffffff22;animation:slide .4s cubic-bezier(.2,.8,.2,1) both}
+.card h2{font-family:Bungee,Impact,sans-serif;color:var(--gold);font-size:24px;margin:0;font-weight:400}
+.card .lead{color:var(--soft);margin:4px 0 14px;font-size:15px}
+.set{background:var(--panel);border-radius:16px;padding:14px;margin-bottom:10px}
+.set h3{margin:0 0 8px;font-size:16px}
+.tm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.tm button{background:#ffffff17;color:#fff;border-radius:12px;min-height:44px;font-weight:500}
+.tm button[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+.mv{background:var(--panel);border-radius:16px;padding:14px;margin-bottom:10px}
+.mv h3{margin:0;font-size:17px;display:flex;justify-content:space-between;gap:10px}
+.mv h3 small{font-weight:400;color:var(--soft);font-size:13px;white-space:nowrap}
+.mv p{margin:4px 0;color:var(--soft);font-size:15px}
+.mv em{color:#fff;font-style:normal}
+.mv button{margin-top:8px;background:#ffffff17;color:#fff;border-radius:12px;min-height:44px;padding:0 14px;font-weight:500}
+.meter{height:6px;background:#ffffff17;border-radius:3px;margin-top:8px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--gold);border-radius:3px;transform-origin:0 50%;animation:grow .8s cubic-bezier(.2,.8,.2,1) both}
+.h{transform-box:fill-box;transform-origin:50% 100%}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-9px) rotate(-4deg)}60%{transform:translateY(-3px) rotate(3deg)}}
+@keyframes lean{0%,100%{transform:rotate(0)}50%{transform:rotate(-10deg) translateY(2px)}}
+@keyframes nod{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes droop{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+@keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes sweep{0%{transform:rotate(-35deg);opacity:0}60%{opacity:1}100%{transform:rotate(-3deg)}}
+@keyframes pop{0%{transform:scale(.6) translateY(10px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes up{0%{transform:translateY(18px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes dot{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-5px);opacity:1}}
+@keyframes rise{0%{transform:translateY(0) scale(.5) rotate(var(--r));opacity:0}15%{opacity:1;transform:translateY(-20px) scale(1.15) rotate(var(--r))}100%{transform:translateY(-170px) scale(1) rotate(var(--r));opacity:0}}
+@keyframes fall{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--x),105vh) rotate(var(--r));opacity:.3}}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+@keyframes flash{0%{opacity:.3}100%{opacity:0}}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes stamp{0%{transform:scale(2.2) rotate(-8deg);opacity:0}100%{transform:scale(1) rotate(-2deg);opacity:1}}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+@keyframes fade{from{opacity:0}}
+@keyframes slide{from{transform:translateY(100%)}}
+@keyframes grow{from{transform:scaleX(0)}}
+.stage.laugh .h{animation:bob .4s ease-in-out 4;animation-delay:var(--d)}
+.stage.chuckle .h:nth-child(2n){animation:nod .45s ease-in-out 2;animation-delay:var(--d)}
+.stage.ouch .h{animation:lean .8s ease-in-out 1;animation-delay:var(--d)}
+.stage.cricket .h{animation:droop 1.2s ease-in-out 1;animation-delay:var(--d)}
+.short{min-height:210px;padding-bottom:90px}
+.logo{background:none;padding:0;min-height:44px}
+.marq{text-align:center}
+.mq{display:inline-block;font-family:Bungee,Impact,sans-serif;font-size:clamp(24px,7vw,34px);color:var(--gold);padding:8px 18px;border:5px dotted var(--gold);border-radius:16px;background:#1c0e0ccc;animation:bulbs 1s steps(2) infinite}
+.marq p{color:var(--light);margin:12px 0 0;text-shadow:0 1px 2px #000a}
+@keyframes bulbs{50%{border-color:var(--light)}}
+.gcard{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--panel);color:#fff;border:1px solid #ffffff1a;border-radius:18px;padding:14px;margin-top:10px;animation:up .45s var(--spring) both;animation-delay:calc(var(--i)*70ms + .2s);transition:transform .15s}
+.gcard:active{transform:scale(.98)}
+.gicon{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;background:var(--c);color:var(--ink)}
+.gicon svg{width:32px;height:32px}
+.gcard h3{margin:0;font-size:17px}
+.gcard p{margin:2px 0 0;color:var(--soft);font-size:14px;line-height:1.35}
+.gcard .best{font-size:13px;color:var(--gold);white-space:nowrap;align-self:start}
+.wide{width:100%;margin-top:14px;border-radius:16px;min-height:52px}
+.trail{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 6px;min-height:28px;margin-bottom:8px}
+.tchip{background:#1c0e0ccc;color:var(--light);border-radius:999px;padding:2px 10px;font-size:13px;animation:pop .35s var(--spring) both}
+.tarr{color:var(--gold);font-weight:700}
+.bigword{font-family:Bungee,Impact,sans-serif;font-size:clamp(34px,11vw,54px);line-height:1.05;color:#fff;text-align:center;text-shadow:0 4px 0 #0007;overflow-wrap:anywhere;animation:pop .5s var(--spring) both}
+.bigword.out{animation:wout .32s ease-in forwards}
+.bigword.in{animation:win .55s var(--spring) both}
+@keyframes wout{to{transform:translateY(-60px) scale(.4);opacity:0}}
+@keyframes win{from{transform:translateY(40px) scale(.5);opacity:0;color:var(--gold)}}
+.assoc{display:grid;gap:10px}
+.aw{display:grid;gap:4px}
+.aw span{font-size:13px;font-weight:700;color:var(--gold)}
+.aw input,#ownIn{width:100%;background:#fff;color:var(--ink);border:0;border-radius:14px;padding:12px 14px;font:inherit;font-size:16px;min-height:48px}
+.aw:nth-child(3) input{box-shadow:inset 0 0 0 3px var(--gold)}
+.aw.nudge{animation:shake .45s}
+.cpath{list-style:none;margin:0 auto;padding:0;max-width:340px;position:relative}
+.cpath li{position:relative;padding:0 0 12px 30px;animation:up .45s var(--spring) both;animation-delay:calc(var(--i)*220ms + .2s)}
+.cpath li::before{content:"";position:absolute;left:6px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px #1c0e0caa}
+.cpath li:not(:last-child)::after{content:"";position:absolute;left:11px;top:20px;bottom:-4px;width:2px;background:var(--gold);transform-origin:50% 0;animation:grow2 .3s ease both;animation-delay:calc(var(--i)*220ms + .45s)}
+@keyframes grow2{from{transform:scaleY(0)}}
+.cpath b{font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:20px;color:#fff;text-shadow:0 2px 0 #0008;display:block;line-height:1.2}
+.cpath small{display:block;color:var(--light);font-size:13px;text-shadow:0 1px 2px #000}
+.room{align-self:flex-start;display:inline-block;background:var(--gold);color:var(--ink);font-weight:700;font-size:13px;border-radius:999px;padding:3px 12px;margin-bottom:8px}
+.scene{font-size:clamp(17px,4.8vw,20px);font-weight:400}
+.think{display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 10px;align-items:center;background:#ffffff12;border-radius:14px;padding:8px 12px;margin-bottom:10px;font-size:14px;color:var(--light)}
+.think svg{width:40px;height:40px;animation:idle 1s ease-in-out infinite}
+.think i{grid-column:1/-1;height:4px;border-radius:2px;background:var(--gold);transform-origin:0 50%;animation:shrink 2s linear forwards}
+@keyframes idle{50%{transform:translateY(-3px) rotate(-4deg)}}
+@keyframes shrink{to{transform:scaleX(0)}}
+textarea:disabled{opacity:.55}
+.sent{display:flex;flex-wrap:wrap;gap:6px}
+.wd{background:#fff;color:var(--ink);border-radius:12px;padding:8px 10px;min-height:44px;font-size:18px;font-weight:500;box-shadow:0 3px 0 #0004;animation:pop .35s var(--spring) both}
+.wd.hit{background:var(--gold);animation:bump .45s var(--spring)}
+.wd.nope{animation:shake .4s}
+.tree{text-align:center}
+.troot{display:inline-block;background:#fff;color:var(--ink);border-radius:14px;padding:8px 14px;font-weight:500;font-size:15px;line-height:1.3}
+.tcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:22px;position:relative}
+.tcols::before{content:"";position:absolute;left:16.6%;right:16.6%;top:-12px;border-top:2px solid var(--gold)}
+.tcol{position:relative;display:grid;gap:6px;animation:up .45s var(--spring) both;animation-delay:calc(var(--i)*120ms)}
+.tcol::before{content:"";position:absolute;left:50%;top:-12px;height:12px;border-left:2px solid var(--gold)}
+.tcol:nth-child(2)::after{content:"";position:absolute;left:50%;top:-22px;height:10px;border-left:2px solid var(--gold)}
+.ttop{background:var(--gold);color:var(--ink);border-radius:10px;padding:5px 4px;font-weight:700;font-size:14px;overflow-wrap:anywhere}
+.tleaf{background:#1c0e0ccc;color:var(--light);border-radius:10px;padding:5px 4px;font-size:13px;min-height:30px;overflow-wrap:anywhere}
+.tcol.on .tleaf{outline:2px solid var(--gold)}
+.seg button[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+.seg button[aria-pressed=true] small{color:var(--ink)}
+.cwords{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
+.cwords button{background:#ffffff17;color:#fff;border-radius:999px;padding:0 14px;min-height:40px;font-size:15px}
+.cwords button[aria-pressed=true]{background:var(--gold);color:var(--ink);font-weight:700}
+.lasth{margin:22px 0 0;font-size:17px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.fx{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <button class="logo" id="homeBtn">Banter Gym</button>
+    <button class="ghost" id="hdrBtn">Moves</button>
+    <div class="pills" id="pills"></div>
+  </header>
+  <main id="main"></main>
+</div>
+<div class="fx" id="fx" aria-hidden="true"></div>
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="mvTitle">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+      <h2 id="mvTitle">Your moves</h2>
+      <button class="ghost" id="closeBtn">Close</button>
+    </div>
+    <p class="lead">Eleven moves built from your notes on Patrick King's The Art of Witty Banter. The golden rule: make people feel comfortable, and read the room. Drill one to practise only that move.</p>
+    <div id="mvMission"></div>
+    <div class="set"><h3>Comeback timer</h3><div class="tm" id="tmSet"></div></div>
+    <div id="mvList"></div>
+    <button class="go" id="newSetBtn">Start a fresh set of 10</button>
+  </div>
+</div>
+<script>
+{
+const T={
+ assoc:{n:'Free association',h:'Don\'t answer the statement head-on. Pull out the subject, think of what it reminds you of, and go somewhere unexpected.',e:'"I love cats." "So does that mean you love Cats the musical?"'},
+ amuse:{n:'Amuse, don\'t converse',h:'You don\'t have to answer literally. React like a playful five-year-old and aim for a good feeling, not an accurate answer.',e:'"Is it cold outside?" "Cold enough that I saw a snowman asking for a jacket."'},
+ misread:{n:'Playful misread',h:'Take their words the wrong way on purpose, usually too literally, and run with it.',e:'"Can you give me a hand?" "Sure, but I need it back by Friday."'},
+ amp:{n:'Agree and amplify',h:'When you\'re teased, don\'t defend. Agree, then blow it up into something absurd.',e:'"You\'re always late." "Always? I was early once, in 2019. There were witnesses."'},
+ tease:{n:'Kind tease',h:'Tease the choices people make, never things they can\'t change, and with a smile so they\'re in on it. Cheekier with close friends, gentler with everyone else.',e:'"I\'ve played guitar for a week." "So you\'re headlining next month?"'},
+ role:{n:'Role play',h:'Make a judgment, give them a label, then pull them into the role with a question.',e:'"I got us lost again." "Our fearless navigator. Google Maps, but offline. So how\'s the scenic route, captain?"'},
+ call:{n:'Callback',h:'Bring back an earlier joke or detail. It builds a running joke only the two of you share.',e:'You called their car the Batmobile. Later: "The Batmobile\'s in the shop? Gotham is doomed."'},
+ double:{n:'Double answer',h:'Give the short, funny layman\'s answer first. Share the real details only if they\'re interested.',e:'"What did you do this weekend?" "I went skiing. My friends call it falling."'},
+ bound:{n:'Boundaries, not absolutes',h:'Ask bounded questions that are easy to answer. When someone asks you an absolute one, answer a smaller version of it.',e:'Not "What\'s your favourite movie?" but "Any movies you\'d recommend lately?"'},
+ compl:{n:'Smarter compliments',h:'Compliment what they chose or put effort into, and skip the thing everyone already mentions. Rare and specific beats constant and generic.',e:'Not "You have nice eyes" but "Those earrings are a great pick."'},
+ fourth:{n:'Break the fourth wall',h:'Joke kindly about the conversation itself, especially when it gets awkward. Keep it positive.',e:'After a long silence: "And that concludes our two-minute meditation."'}
+};
+// [move, context, who, their line, best, ok, flat, harsh, why the best one works]
+const S=[
+ ['misread','In the office kitchen at 9am.','Coworker','I\'m dying for a coffee.','Please don\'t. I\'m not emotionally ready to inherit your stapler.','Same, want to grab one?','There\'s a machine on the second floor.','Maybe drink less of it. You\'re already jittery.','You took "dying" literally and gave it stakes. Silly, harmless and easy for them to riff on.'],
+ ['misread','Chatting on a first date.','Your date','I\'m a bit of a night owl.','Noted. I\'ll bring a mouse for our second date.','Me too, I\'m up late most nights.','What time do you usually go to sleep?','That explains the eye bags.','You read "night owl" as an actual owl, and slipped in a second date while you were at it.'],
+ ['misread','Moving day at your best mate\'s place.','Close friend','Can you give me a hand?','Sure, but I\'m going to need it back by Friday.','Of course, what do you need?','With what?','Again?','A classic literal misread. You still said yes, so it lands as help plus a grin.'],
+ ['amp','You arrive at dinner ten minutes late.','Close friend','You\'re always late.','Always? I\'m insulted. I was early once, in 2019. There were witnesses.','Yeah, sorry, I\'m working on it.','Traffic was bad.','At least I show up, unlike some people.','Instead of defending, you agreed and made it bigger. That takes the sting out of the jab and gets a laugh.'],
+ ['amp','Family dinner.','Sibling','You\'re such a nerd.','Correct. Please address me as Doctor Nerd, Chair of Nerd Studies.','Hey, nerds run the world.','No I\'m not.','Better than being as boring as you.','Owning the label and inflating it makes the tease bounce right off.'],
+ ['amp','You\'re explaining a project, arms flying.','Coworker','You talk with your hands a lot.','If you tied them down I\'d go completely silent. It\'s a medical condition.','Ha, it\'s how I think.','I didn\'t notice.','And you talk too much in general.','You accepted the observation and pushed it to a ridiculous extreme. Light enough for work.'],
+ ['tease','A friend models new sunglasses.','Close friend','What do you think?','Very incognito. I almost didn\'t recognise you, celebrity.','They look great on you.','They\'re nice.','Did they come free with a tank of petrol?','You teased a choice they made, wrapped around a compliment. The "celebrity" wink makes it feel like praise.'],
+ ['tease','A friend just picked up a new hobby.','Close friend','I\'ve been learning guitar for a week.','So you\'re headlining next month? I want backstage passes, in writing.','That\'s awesome, play me something.','Cool. Acoustic or electric?','With fingers like yours? Good luck.','The tease is about how good they\'ll be. The harsh one mocks something they can\'t change, which is never okay.'],
+ ['tease','Early in a first date.','Your date','I\'m usually the funny one in my friend group.','Bold claim. I\'m keeping score tonight, and so far I\'m up by two.','I believe it, you\'ve made me laugh already.','Oh, what kind of humour?','Your friends must be pretty boring then.','On a date, keep teases gentle. You turned their claim into a friendly contest they can win.'],
+ ['role','One slice of pizza left.','Close friend','Let\'s split the last slice.','Fine, but we\'re signing a treaty. I get crust rights, you get naming rights.','Deal. You cut, I choose.','Okay.','You\'ve had enough, honestly.','You turned a slice into a peace summit. Role play gives them a part to play.'],
+ ['role','Your friend takes a wrong turn for the third time.','Close friend','Okay, I might have got us lost again.','Our fearless navigator strikes again. Google Maps, but offline. So how\'s the scenic route looking, captain?','No worries, we\'ll find it.','Turn left up here.','You\'re honestly useless with directions.','The full pattern: a judgment (navigator), a label (Google Maps, but offline), then a question that pulls them into the role.'],
+ ['role','Five minutes before a long meeting.','Coworker','Are you going to the meeting?','I\'m going in. If I\'m not back in an hour, tell my family I was brave.','Yep, wish me luck.','Yes, at three.','Unfortunately, if you\'re the one running it.','A war-movie scene about a calendar invite. Shared misery becomes a shared joke, and nobody gets hurt.'],
+ ['role','You both ordered the same dish.','Your date','We ordered the same thing!','Clearly we\'re the same person. Quick, what\'s our mother\'s maiden name?','Great minds think alike.','Yeah, it\'s a popular dish.','Copycat.','You cast you both as one person in a spy-thriller security check. Playful and a little flirty.'],
+ ['call','Earlier you nicknamed your friend\'s old car "the Batmobile".','Close friend','I have to take the car in for a service.','The Batmobile\'s going to the shop? Gotham is doomed.','Ugh, hope it\'s not expensive.','Which garage?','About time, with that wreck.','Bringing the nickname back rewards you both for remembering. Callbacks feel like an inside joke.'],
+ ['call','Last week you and a coworker agreed the printer is haunted.','Coworker','The printer jammed again.','Told you. It wants a sacrifice. I\'ll fetch the stapler.','Of course it did.','Did you call IT?','You probably loaded it wrong.','You picked up the old bit and pushed it one step further.'],
+ ['call','Earlier your date admitted they\'re hopeless with directions.','Your date','I\'ll walk you to the station.','Bold. Should we leave a trail of breadcrumbs, just in case?','That\'s sweet, thanks.','It\'s just around the corner.','Do you even know where it is?','A warm callback to their own confession shows you were listening. They\'re in on it because they said it first.'],
+ ['amuse','Walking into work on a freezing morning.','Coworker','Is it cold outside?','Cold enough that I saw a snowman asking for a jacket.','Yeah, it\'s freezing.','About minus two.','Cold enough to freeze your balls off.','They don\'t need a weather report. A silly picture beats an accurate answer and makes the cold a shared joke.','Wrong room. That line gets a laugh from a close friend, but it\'s too much for a coworker.'],
+ ['amuse','A sweltering afternoon by the mailboxes.','Neighbour','Hot enough for you?','I just watched a pigeon order an iced latte.','Way too hot, I\'m melting.','It\'s about 34 degrees.','Is that really the best opener you\'ve got?','A tired small-talk line, answered with an absurd image. Now there\'s something to talk about.'],
+ ['amuse','Meeting a friend the day after a workout.','Close friend','How was leg day?','I\'m writing this from a wheelchair. Tell my family the stairs won.','Brutal, I\'m so sore.','Fine, I did squats.','Better than whatever you call your workouts.','Not a literal answer, a little drama. "The stairs won" gives them a villain to joke about.'],
+ ['amuse','Talking about films.','Your date','I\'ve never seen Star Wars.','I need a moment. Is there someone I can call? A hotline?','No way! We have to fix that.','Oh. It\'s pretty good.','Seriously? That\'s kind of embarrassing.','A huge, playful reaction to a tiny thing. It teases without judging, and sets up a film night.'],
+ ['amuse','Ordering takeaway together.','Close friend','I put pineapple on my pizza.','I\'ll need to consult my lawyer about whether we can stay friends.','Brave. I respect it.','I\'ve tried it, it\'s fine.','That\'s disgusting.','Mock seriousness about pizza. The gap between the tiny issue and the grave reaction is the joke.'],
+ ['double','Monday catch-up by the coffee machine.','Coworker','What did you get up to this weekend?','I went skiing. Well, my friends call it falling with style.','Not much, just relaxed.','I went skiing.','Why do you want to know?','A quick, funny layman\'s answer first. If they ask more, then you share the real details.'],
+ ['double','At a party, someone asks about your job.','Stranger','So what do you do?','I stop spreadsheets from becoming self-aware. Basically, I work in finance.','I work in finance.','Finance. It\'s boring.','Do you always open with that question?','A playful one-liner, then the plain answer. Now they choose whether to dig deeper.'],
+ ['double','Your date notices the calluses on your fingers.','Your date','Do you play an instrument?','Guitar. My neighbours would call it "loud practice". Happy to bore you with the details if you ask.','Yeah, guitar, for a few years.','Guitar.','Why, are you a guitar critic?','The light version first, with an open door to the expert version if they\'re curious.'],
+ ['bound','Your date asks a big question.','Your date','What\'s your favourite movie of all time?','All time is a lot of pressure. But one I\'d happily watch again tonight is Paddington 2.','Probably The Godfather, if I had to pick.','I don\'t really have one.','That\'s such a boring question.','You put a boundary on the absolute question and answered an easier version. No pressure, and it keeps things moving.'],
+ ['bound','Small talk with a new coworker.','Coworker','What\'s your dream holiday?','I haven\'t fully planned my dream yet, but I\'ve always wanted to see Machu Picchu.','Somewhere warm, I guess.','I don\'t know.','I can\'t afford holidays on what they pay us.','A bounded, honest answer. People aren\'t after accuracy, they just want to keep things moving.'],
+ ['bound','A stranger at a bookshop mentions they come every week.','Stranger','I come here every Saturday.','Any books you\'d recommend for someone who mostly reads on the bus?','What\'s your favourite book ever?','Cool.','Every Saturday? Don\'t you have anything else to do?','Here you ask the question. A bounded one is easy to answer, while "favourite ever" puts them on the spot.'],
+ ['compl','Meeting your date for the second time.','Your date','Sorry, I\'m a bit dressed up tonight.','Don\'t apologise. Those earrings are a great choice, by the way.','You have really nice eyes.','You look fine.','Bit much for a Tuesday, no?','Eyes get complimented all the time. Something they chose, like earrings, means more and feels genuine.'],
+ ['compl','A coworker hands you the slides they made.','Coworker','Here\'s the deck for tomorrow.','The way you laid out the timeline makes it so easy to follow. You clearly put work into that.','Looks great!','Thanks.','Finally.','Praise the effort and the specific choice. At work, keep compliments on the work.'],
+ ['compl','A close friend cooked you dinner.','Close friend','Be honest, how is it?','Honestly? This sauce is ridiculous. Are you running a secret restaurant I don\'t know about?','It\'s really good.','It\'s fine.','Bit salty, chef.','A specific compliment on what they worked on, with a playful role to finish.'],
+ ['fourth','You and your date both go quiet at the same moment.','Your date','So... yeah.','And that concludes our two-minute group meditation. Very relaxing, thanks for coming.','Ha, so... what else is new?','Yeah.','This is awkward.','Naming the awkward moment playfully turns it into a shared joke instead of a problem.'],
+ ['fourth','You keep talking over each other.','Stranger','Oh, sorry, you go.','We\'re so polite this could go on forever. Okay, I\'ll go, but you get the next two turns.','No, you go ahead.','Okay.','Fine, just let me talk.','Stepping outside the moment and joking about it shows you\'re relaxed, and it\'s kind.'],
+ ['fourth','At a work event, you both run out of small talk.','Coworker','Nice weather we\'re having.','Look at us, pros at small talk. Next we discuss traffic, then we\'re legally allowed to get snacks.','It really is lovely out.','Yeah.','Is that the best you\'ve got?','A positive fourth-wall break: you joke about the small talk itself and invite them in.'],
+ ['assoc','At a party, someone gushes about their pet.','Stranger','I love cats so much.','So does that mean you\'re a fan of Cats the musical too, or is that a step too far?','Aw, me too. Do you have one?','Cool.','Cats are overrated.','Instead of answering "I love cats" directly, you jumped from cats to something unexpected. It works even if you\'re not a cat person.'],
+ ['assoc','A coworker mentions their trip.','Coworker','I went to a wedding in Miami last weekend.','A Miami wedding? So the dress code was sunscreen?','Nice, how was it?','Cool.','Must be nice to have money for that.','You pulled out one subject (Miami), associated (beaches, heat, sunscreen), then connected it back to the wedding.'],
+ ['assoc','Catching up over drinks.','Close friend','My cat ignores me all day.','So you have a tiny landlord who doesn\'t pay rent.','Cats are like that.','Does it eat okay?','Maybe it just doesn\'t like you.','Cat, owner, rent, landlord. A short association chain lands somewhere surprising but true.'],
+ ['assoc','Talking about where you each live.','Close friend','My flat is so small.','Small like a studio, or small like a submarine where you say "excuse me" to yourself?','City living, right?','How many square metres?','That\'s what you get on your budget.','Small, cramped, submarine. The association gives them a fun question to answer.']
+ ['amuse','Walking to the pub with your best mate on a freezing night.','Close friend','Is it cold out?','Pretty cold, but not quite cold enough to freeze your balls off. Yet.','Yeah, bring a coat.','About minus two.','Open the door and find out.','With a close friend, cheekier humour works because you both know where the line is. The same line at the office would not.'],
+ ['tease','Your best mate turns up with a bold new haircut.','Close friend','Go on, say it.','Did you lose a bet, or win one? Kidding, it actually suits you.','Looks good, mate.','You got a haircut.','It looks terrible.','With a close friend you can be cheekier, because they know you\'re on their side. "It suits you" lands the plane.'],
+ ['tease','Your date mentions their haircut.','Your date','I got a haircut today. I\'m still not sure about it.','It suits you. Very "lead singer of a band I\'d pretend to know".','It looks nice.','Oh, I didn\'t notice.','Did you lose a bet, or win one?','They told you they feel unsure, so make them comfortable. A playful compliment does that.','Wrong room. That line works on a best mate who knows you\'re joking. On a date who already feels unsure, it stings.']
+];
+const PTS=[3,1,0,0];
+const VERD=['Big laugh +3','Polite chuckle +1','Crickets','Ouch'];
+const TAG=['Big laugh','Chuckle','Crickets','Ouch'];
+const MOOD=['laugh','chuckle','cricket','ouch'];
+const NOTE=[null,'Friendly and safe. It keeps things going but gives them nothing to play with.','True, but it closes the door. Banter needs something to bounce off.','A jab without the wink. Teasing works when they are in on the joke.'];
+const SELF=[['As good or better',2],['Close',1],['Not yet',0]];
+const MISSION={
+ assoc:'When someone tells you something today, pick one word from it and reply with what it reminds you of.',
+ amuse:'Answer one boring small-talk question today with a silly picture instead of the literal answer.',
+ misread:'Catch one phrase someone says today and take it deliberately, playfully literally.',
+ amp:'Next time someone teases you, don\'t defend. Agree, then make it bigger.',
+ tease:'Tease someone about a choice they made, with a smile, and finish on something kind.',
+ role:'Give someone a playful label today, then ask them a question in that role.',
+ call:'Bring back something a person said earlier in the conversation, and build on it.',
+ double:'When someone asks what you did, give the short funny version first. Add detail only if they ask.',
+ bound:'Ask one bounded question today: "any ... you\'d recommend?" instead of "what\'s your favourite ...?"',
+ compl:'Give one compliment today about something a person chose or worked on, not the obvious thing.',
+ fourth:'Next time a chat goes quiet or awkward, name it kindly and make it a shared joke.'
+};
+const K='banterGym.v1';
+const $=id=>document.getElementById(id);
+const RM=matchMedia('(prefers-reduced-motion:reduce)');
+const load=()=>{let p=null;try{p=JSON.parse(localStorage.getItem(K))}catch(e){}p=p&&p.t?p:{t:{}};
+ return Object.assign({sets:0,best50:0,timer:15,mission:null,missions:0},p)};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(P))}catch(e){}};
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>new Date().toLocaleDateString();
+let P=load(),st=null,tm=null,shown=0;
+
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const crowd=Array.from({length:12},(_,i)=>{const x=i*34+8+rnd()*10,r=12+rnd()*5,y=86-r*1.2-rnd()*8;
+ return `<g class="h" style="--d:${(rnd()*.25).toFixed(2)}s"><circle cx="${x}" cy="${y-r}" r="${r}"/><path d="M${x-r*1.7} 90 Q${x-r*1.6} ${y+2} ${x} ${y+1} Q${x+r*1.6} ${y+2} ${x+r*1.7} 90Z"/></g>`}).join('');
+const STAGE_BG=`<svg class="bg" viewBox="0 0 400 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
+<pattern id="br" width="60" height="40" patternUnits="userSpaceOnUse"><rect width="60" height="40" fill="#4f150e"/>
+<rect x="1" y="1" width="28" height="18" rx="2" fill="#8a2a1e"/><rect x="31" y="1" width="28" height="18" rx="2" fill="#93301f"/>
+<rect x="-14" y="21" width="28" height="18" rx="2" fill="#7f2619"/><rect x="16" y="21" width="28" height="18" rx="2" fill="#8a2a1e"/><rect x="46" y="21" width="28" height="18" rx="2" fill="#93301f"/></pattern>
+<radialGradient id="sp" cx="50%" cy="42%" r="55%"><stop offset="0" stop-color="#fff3d1" stop-opacity=".62"/><stop offset=".55" stop-color="#ffcf3f" stop-opacity=".16"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3d1" stop-opacity=".38"/><stop offset="1" stop-color="#fff3d1" stop-opacity="0"/></linearGradient>
+<radialGradient id="vig" cx="50%" cy="45%" r="75%"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient></defs>
+<rect width="400" height="360" fill="url(#br)"/>
+<g class="spot"><g class="sway"><polygon points="175,-20 225,-20 370,330 30,330" fill="url(#cone)"/><ellipse cx="200" cy="302" rx="150" ry="10" fill="#fff3d1" opacity=".2"/></g><rect width="400" height="360" fill="url(#sp)"/></g>
+<rect y="300" width="400" height="60" fill="#2a1210"/>
+<g transform="translate(362 215)"><rect x="-2" y="20" width="4" height="70" fill="#111"/><ellipse cx="0" cy="90" rx="22" ry="5" fill="#111"/><rect x="-7" y="0" width="14" height="26" rx="7" fill="#333"/><rect x="-5" y="2" width="5" height="22" rx="3" fill="#666"/></g>
+<rect width="400" height="360" fill="url(#vig)"/></svg>`;
+const STAGE_CROWD=`<svg class="crowd" viewBox="0 0 420 90" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g fill="#120807">${crowd}</g></svg>`;
+const stage=(inner,cls)=>`<section class="stage ${cls||''}" id="stage">${STAGE_BG}<div id="stageIn">${inner}</div>${STAGE_CROWD}</section>`;
+
+function pills(bump){
+ if(!st){$('pills').innerHTML='';return}
+ const n=st.q.length,r=Math.min(st.i+1,n);
+ $('pills').innerHTML=`<span class="pill">${st.i>=n?'Done':r+'/'+n}</span><span class="pill ${bump?'bump':''}" id="scorePill">Score <b id="scoreN">${shown}</b></span><span class="pill ${bump&&st.streak>1?'bump':''}">Streak <b>${st.streak}</b></span>`;
+ if(shown!==st.score)countTo($('scoreN'),shown,st.score,()=>{shown=st.score});
+}
+function countTo(el,from,to,done){
+ if(RM.matches||from===to){el.textContent=to;done&&done();return}
+ const t0=performance.now(),D=600;
+ const f=t=>{const p=Math.min(1,(t-t0)/D),e=1-(1-p)**3;el.textContent=Math.round(from+(to-from)*e);if(p<1)requestAnimationFrame(f);else done&&done()};
+ requestAnimationFrame(f);
+}
+
+function burst(kind){
+ const fx=$('fx');if(!fx||RM.matches)return;
+ const W={laugh:['HA!','HAHA','HA!','LOL','HA!','HAHA'],chuckle:['heh','ha','heh'],cricket:['chirp...','chirp...'],ouch:['oof','yikes','ooh']}[kind];
+ const cls={laugh:'',chuckle:'soft',cricket:'soft',ouch:'bad'}[kind];
+ W.forEach((w,i)=>{const s=document.createElement('span');s.className='ha '+cls;s.textContent=w;
+  s.style.left=(8+Math.random()*76)+'%';s.style.setProperty('--r',(Math.random()*30-15)+'deg');s.style.animationDelay=(i*(kind==='cricket'?.6:.12))+'s';
+  s.addEventListener('animationend',()=>s.remove());fx.appendChild(s)});
+ if(kind==='laugh')confetti(fx);
+ if(kind==='ouch'){fx.classList.remove('flash');void fx.offsetWidth;fx.classList.add('flash')}
+}
+function confetti(fx){
+ const C=['#ffcf3f','#fff3d1','#ff6b5b','#ffffff'];
+ for(let i=0;i<34;i++){const c=document.createElement('i');c.className='cf';c.style.left=Math.random()*100+'%';c.style.background=C[i%4];
+  c.style.setProperty('--x',(Math.random()*120-60)+'px');c.style.setProperty('--r',(Math.random()*720-360)+'deg');c.style.animationDelay=Math.random()*.4+'s';
+  c.addEventListener('animationend',()=>c.remove());fx.appendChild(c)}
+}
+
+function newSet(tech){
+ stopAll();scr='club';setHdr();
+ const pool=shuf(S.map((_,i)=>i).filter(i=>!tech||S[i][0]===tech));
+ st={tech:tech||null,q:pool.slice(0,10),i:0,score:0,streak:0,top:0,phase:'write',mine:'',self:null,pick:null,ord:shuf([0,1,2,3]),log:[]};
+ shown=0;closeSheet();renderRound();$('main').scrollTop=0;
+}
+
+function renderRound(){
+ stopTimer();pills();
+ if(st.i>=st.q.length){renderEnd();return}
+ const s=S[st.q[st.i]];
+ const fresh=st.phase==='write';
+ $('main').innerHTML=stage(`<span class="room">Read the room: ${esc(s[2])}</span><p class="ctx">${esc(s[1])}</p>${fresh&&!RM.matches?'<div class="them typing" aria-label="typing"><i></i><i></i><i></i></div>':bubble(s)}`,'enter')+'<div id="below"></div>';
+ if(fresh&&!RM.matches){setTimeout(()=>{const t=document.querySelector('.typing');if(t)t.outerHTML=bubble(s);renderBelow(true)},750)}
+ else renderBelow(true);
+}
+const bubble=s=>`<div class="them"><span class="who">${esc(s[2])}</span>${esc(s[3])}</div>`;
+
+function renderBelow(focus){
+ const s=S[st.q[st.i]],b=$('below');if(!b)return;
+ const mineB=st.mine?`<div class="minebub"><span class="who">You said</span>${esc(st.mine)}</div>`:'';
+ if(st.phase==='write'){
+  const t=T[s[0]];
+  b.innerHTML=`<section class="panel"><div class="ph"><label for="mineIn">Your comeback</label>${P.timer?`<div class="ring" id="ring"><svg viewBox="0 0 46 46"><circle class="tr" cx="23" cy="23" r="18"/><circle class="pr" id="ringP" cx="23" cy="23" r="18"/></svg><span id="ringN">${P.timer}</span></div>`:''}</div>
+  <div class="think" id="think"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="19" r="15" fill="#f0c3a0"/><circle cx="17" cy="15" r="2.2" fill="#1d1412"/><circle cx="28" cy="15" r="2.2" fill="#1d1412"/><path d="M13 10l7 1M25 9l7-1" stroke="#2a1210" stroke-width="2" stroke-linecap="round"/><path d="M18 25h7" stroke="#7a2a1e" stroke-width="2.4" stroke-linecap="round"/><rect x="14" y="29" width="14" height="11" rx="5" fill="#e2ae88"/></svg><span>Two-second pause. What did they just say, and how does it connect to you?</span><i></i></div>
+  <textarea id="mineIn" rows="2" maxlength="220" placeholder="Type what you'd actually say..." autocomplete="off" autocapitalize="sentences" disabled></textarea>
+  <button class="hintbtn" id="hintBtn">Need a nudge?</button><p class="hint" id="hint" hidden>Try <b>${esc(t.n)}</b>: ${esc(t.h)}</p>
+  <div class="row"><button class="go" id="lockBtn">Lock it in</button><button class="ghost" id="skipBtn">I'm stuck</button></div></section>`;
+  const ri=st.i;
+  later(()=>{if(scr!=='club'||!st||st.i!==ri||st.phase!=='write'||!$('mineIn')||!$('think'))return;$('think').remove();$('mineIn').disabled=false;startTimer();if(focus)try{$('mineIn').focus({preventScroll:true})}catch(e){}},2000);
+  return;
+ }
+ const done=st.phase==='result';
+ const opts=st.ord.map((k,n)=>{
+  const cls=['opt',k===0?'best':'',k===st.pick?'mine':'',k===3?'mean':''].join(' ');
+  return `<li style="--i:${n}"><button class="${cls}" data-k="${k}" ${done?'disabled':''}>${esc(s[4+k])}${done&&(k===0||k===st.pick)?`<span class="tag">${TAG[k]}</span>`:''}</button></li>`}).join('');
+ let fb='';
+ if(done){
+  const k=st.pick,t=T[s[0]];
+  const cmp=st.mine?(st.self===null?`<div class="cmp"><h3>How did your line compare?</h3><p>Be honest. Would yours get a laugh like the big-laugh line?</p><div class="seg">${SELF.map((x,i)=>`<button data-self="${i}">${x[0]}<small>+${x[1]}</small></button>`).join('')}</div></div>`
+   :`<div class="cmp"><p><strong>Your line:</strong> ${SELF[st.self][0]} (+${SELF[st.self][1]})</p></div>`):'';
+  fb=`<section class="panel" id="fb" aria-live="polite"><div class="verdict v${k}">${k===3&&s[9]?'Ouch, wrong room':VERD[k]}</div><br>
+  <span class="chip">Move: ${esc(t.n)}</span>
+  ${k===0?`<p>${esc(s[8])}</p>`:`<p>${(k===3&&s[9])?esc(s[9]):NOTE[k]}</p><p><strong>The big-laugh line:</strong> ${esc(s[4])}</p><p>${esc(s[8])}</p>`}
+  ${cmp}${!st.mine||st.self!==null?`<button class="go" id="nextBtn">${st.i+1<st.q.length?'Next line':'See your set'}</button>`:''}</section>`;
+ }
+ b.innerHTML=`${mineB}<p class="prompt">${done?'':'Now pick the line that gets the biggest laugh.'}</p><ul class="opts ${done?'done':''}" aria-label="Pick your reply">${opts}</ul>${fb}`;
+}
+
+function startTimer(){
+ stopTimer();if(!P.timer)return;
+ const D=P.timer*1000,end=performance.now()+D,C=113.1;
+ const f=t=>{const left=Math.max(0,end-t),p=$('ringP'),n=$('ringN'),r=$('ring');if(!p){return}
+  p.style.strokeDashoffset=(C*(1-left/D)).toFixed(1);n.textContent=Math.ceil(left/1000);r.classList.toggle('low',left<=3000);
+  if(left<=0){tm=null;lock();return}tm=requestAnimationFrame(f)};
+ tm=requestAnimationFrame(f);
+}
+function stopTimer(){if(tm)cancelAnimationFrame(tm);tm=null}
+
+function lock(skip){
+ if(st.phase!=='write')return;stopTimer();
+ const v=$('mineIn');st.mine=skip?'':(v?v.value.trim():'');st.phase='pick';
+ if(document.activeElement)document.activeElement.blur();
+ renderBelow();
+}
+
+function pick(k){
+ if(st.phase!=='pick')return;
+ const s=S[st.q[st.i]];
+ st.pick=k;st.phase='result';st.score+=PTS[k];st.streak=k===0?st.streak+1:0;st.top=Math.max(st.top,st.streak);
+ st.log.push({s:st.q[st.i],k,m:st.mine,r:null});
+ const t=P.t[s[0]]||(P.t[s[0]]={a:0,w:0});t.a++;if(k===0)t.w++;save();
+ const sg=$('stage');sg.classList.remove('enter','laugh','chuckle','cricket','ouch');void sg.offsetWidth;sg.classList.add(MOOD[k]);
+ burst(MOOD[k]);
+ pills(k<2);renderBelow();
+ const fb=$('fb');if(fb)setTimeout(()=>fb.scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'nearest'}),700);
+}
+
+function rateSelf(i){
+ st.self=i;st.score+=SELF[i][1];st.log[st.log.length-1].r=i;
+ pills(SELF[i][1]>0);renderBelow();
+ if(i===0&&$('fx'))confetti($('fx'));
+ const n=$('nextBtn');if(n)n.scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'nearest'});
+}
+
+function next(){
+ st.i++;st.phase='write';st.mine='';st.self=null;st.pick=null;st.ord=shuf([0,1,2,3]);
+ if(st.i>=st.q.length){
+  if(!st.tech){P.sets++;P.best50=Math.max(P.best50,st.score)}
+  st.missionTech=worstTech();save();
+ }
+ $('main').scrollTop=0;renderRound();
+}
+function worstTech(){
+ const c={};st.log.forEach(l=>{const k=S[l.s][0];c[k]=(c[k]||0)+(l.k===0?0:1)+(l.r===2?1:0)});
+ const a=Object.entries(c).sort((x,y)=>y[1]-x[1]);return a.length&&a[0][1]>0?a[0][0]:shuf(Object.keys(T))[0];
+}
+function rankOf(r){return r<.35?'Open mic night':r<.6?'Club regular':r<.85?'Headliner':'Legend of the late show'}
+
+function renderEnd(){
+ const max=st.q.length*5,r=st.score/max,mt=st.missionTech||worstTech();
+ const rows=st.log.map((l,i)=>`<li style="--i:${i}"><div class="l1"><span>${esc(S[l.s][3])}</span><b style="color:${l.k===0?'var(--gold)':l.k===3?'var(--red)':'var(--soft)'}">${TAG[l.k]}</b></div>${l.m?`<div class="l2">You: ${esc(l.m)}${l.r!==null?` <b style="color:var(--gold)">(${SELF[l.r][0].toLowerCase()})</b>`:''}</div>`:''}</li>`).join('');
+ const sub=st.tech?`Drill: ${esc(T[st.tech].n)}`:`Best set: ${P.best50}/50 · Sets played: ${P.sets}`;
+ const accepted=P.mission&&P.mission.tech===mt&&!P.mission.done;
+ $('main').innerHTML=stage(`<div style="text-align:center"><div class="endscore"><span id="endN">0</span><span style="font-size:.4em">/${max}</span></div><div class="rank">${rankOf(r)}</div><div class="sub">${sub}<br>Longest streak: ${st.top}</div></div>`,'enter '+(r>=.6?'laugh':''))+
+ `<section class="mission"><h3>Real-world mission</h3><p><strong>${esc(T[mt].n)}.</strong> ${esc(MISSION[mt])}</p><button id="acceptBtn" data-t="${mt}" ${accepted?'disabled':''}>${accepted?'Mission accepted. Tick it off in Moves':'Accept mission'}</button></section>
+ <div class="row"><button class="go" id="againBtn">${st.tech?'Drill again':'New set'}</button><button class="ghost" data-go="home">Lineup</button></div><ul class="log">${rows}</ul>`;
+ countTo($('endN'),0,st.score);
+ if(r>=.6)setTimeout(()=>burst('laugh'),700);
+}
+
+function openSheet(){
+ stopTimer();
+ const m=P.mission;
+ $('mvMission').innerHTML=m&&!m.done?`<section class="mission" style="margin:0 0 10px;animation:none"><h3>Your mission</h3><p><strong>${esc(T[m.tech].n)}.</strong> ${esc(MISSION[m.tech])}</p><p>Accepted ${esc(m.date)} · Missions done: ${P.missions}</p><button id="doneBtn">I did it</button></section>`
+  :`<div class="set"><h3>Missions done: ${P.missions}</h3><p style="margin:0;color:var(--soft);font-size:15px">Finish a set to get a real-world mission.</p></div>`;
+ $('tmSet').innerHTML=[0,10,15,30].map(v=>`<button data-tm="${v}" aria-pressed="${P.timer===v}">${v?v+'s':'Off'}</button>`).join('');
+ $('mvList').innerHTML=Object.entries(T).map(([key,t])=>{const p=P.t[key]||{a:0,w:0},pc=p.a?Math.round(p.w/p.a*100):0;
+  return `<div class="mv"><h3>${esc(t.n)}<small>${p.a?`${p.w}/${p.a} big laughs`:'Not tried yet'}</small></h3><p>${esc(t.h)}</p><p><em>${esc(t.e)}</em></p><div class="meter"><i style="width:${pc}%"></i></div><button data-drill="${key}">Drill this move</button></div>`}).join('');
+ $('sheet').hidden=false;$('closeBtn').focus();
+}
+function closeSheet(){
+ if($('sheet').hidden)return;$('sheet').hidden=true;
+ if(scr==='club'&&st&&st.phase==='write'&&$('mineIn')&&!$('think'))startTimer();
+}
+
+/* ---------- Lineup + mini-games ---------- */
+const GAMES=[
+ {id:'club',n:'Comeback Club',d:'Write your own comeback, then find the big-laugh line.',c:'#ffcf3f',b:()=>P.best50?P.best50+'/50':'',ic:'<rect x="13" y="4" width="10" height="16" rx="5"/><path d="M9 15a9 9 0 0 0 18 0M18 24v8M12 32h12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>'},
+ {id:'chain',n:'Word Chain',d:'Three associations a word. Your last pick becomes the next word. Five rounds.',c:'#fff3d1',b:()=>P.g.chain?P.g.chain+'s a word':'',ic:'<rect x="3" y="12" width="14" height="10" rx="5" fill="none" stroke="currentColor" stroke-width="3"/><rect x="19" y="12" width="14" height="10" rx="5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M12 17h12" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>'},
+ {id:'split',n:'Split It',d:'Find the three topics in a sentence, free associate, then reply down one branch.',c:'#ffcf3f',b:()=>P.g.split?P.g.split+'/24':'',ic:'<path d="M18 4v9M18 13 7 22M18 13v9M18 13l11 9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="7" cy="27" r="4"/><circle cx="18" cy="27" r="4"/><circle cx="29" cy="27" r="4"/>'},
+ {id:'compl',n:'Compliment Upgrade',d:'Skip the obvious. Pick the compliment that feels genuine.',c:'#ff6b5b',b:()=>P.g.compl?P.g.compl+'/16':'',ic:'<path d="M18 31S5 23 5 13a7 7 0 0 1 13-3 7 7 0 0 1 13 3c0 10-13 18-13 18Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>'},
+ {id:'box',n:'Box It In',d:'Swap all-time questions for easy ones, and answer the hard ones without freezing.',c:'#fff3d1',b:()=>P.g.box?P.g.box+'/16':'',ic:'<g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="8" width="24" height="20" rx="4"/><path d="M14 16a4 4 0 1 1 5 4v2M19 25.5v.5"/></g>'},
+ {id:'role',n:'Role Play Ladder',d:'Judgment, label, role. Build a playful scene in three steps.',c:'#ffcf3f',b:()=>P.g.role?P.g.role+'/24':'',ic:'<g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4v28M25 4v28M11 10h14M11 18h14M11 26h14"/></g>'},
+ {id:'dbl',n:'Double Answer',d:'A quick, fun answer first. The detail only when they ask.',c:'#ff6b5b',b:()=>P.g.dbl?P.g.dbl+'/20':'',ic:'<g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h18v11H12l-5 4v-4H4Z"/><path d="M26 15h6v11h-3v4l-5-4h-8v-4"/></g>'},
+ {id:'room',n:'Read the Room',d:'One line, four people. Tap who it would land well with.',c:'#fff3d1',b:()=>P.g.room?P.g.room+'/24':'',ic:'<g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="4"/><circle cx="25" cy="11" r="4"/><path d="M4 28a7 7 0 0 1 14 0M18 28a7 7 0 0 1 14 0"/></g>'},
+];
+P.g=Object.assign({chain:0,split:0,compl:0,box:0,role:0,dbl:0,room:0},P.g||{});
+let scr='home',g=null,clk=null,gto=[];
+const later=(f,ms)=>gto.push(setTimeout(f,ms));
+function stopAll(){stopTimer();if(clk)cancelAnimationFrame(clk);clk=null;gto.forEach(clearTimeout);gto=[]}
+function setHdr(){document.body.dataset.scr=scr;$('hdrBtn').textContent=scr==='home'?'Moves':'Lineup';if(scr!=='club'||!st)$('pills').innerHTML=''}
+function setPills(h){$('pills').innerHTML=h}
+function go(s){stopAll();closeSheet();scr=s;setHdr();
+ ({home:renderHome,club:()=>newSet(),chain:()=>startChain(),split:startSplit,compl:startCompl,box:startBox,role:startRole,dbl:startDouble,room:startRoom})[s]();$('main').scrollTop=0}
+function runClock(D,onEnd){
+ const end=performance.now()+D;
+ const f=t=>{const left=Math.max(0,end-t),b=$('clkBar'),n=$('clkN');
+  if(b){b.style.transform=`scaleX(${left/D})`;b.parentNode.classList.toggle('low',left<8000)}if(n)n.textContent=Math.ceil(left/1000)+'s';
+  if(left<=0){clk=null;onEnd();return}clk=requestAnimationFrame(f)};
+ clk=requestAnimationFrame(f);
+}
+const CLK='<div class="clk"><i id="clkBar"></i></div>';
+
+/* Home */
+function renderHome(){
+ const m=P.mission&&!P.mission.done?P.mission:null;
+ $('main').innerHTML=stage(`<div class="marq"><span class="mq">Tonight's lineup</span><p>Pick a workout. Short sessions, every day, beat one long one.</p></div>`,'enter short')+
+ (m?`<section class="mission" style="animation-delay:.3s"><h3>Your mission</h3><p><strong>${esc(T[m.tech].n)}.</strong> ${esc(MISSION[m.tech])}</p><button id="doneBtn">I did it</button></section>`:'')+
+ GAMES.map((x,i)=>{const b=x.b();return `<button class="gcard" data-go="${x.id}" style="--i:${i}"><span class="gicon" style="--c:${x.c}"><svg viewBox="0 0 36 36" fill="currentColor" aria-hidden="true">${x.ic}</svg></span><span><h3>${x.n}</h3><p>${esc(x.d)}</p></span><span class="best">${b?'Best '+esc(b):'New'}</span></button>`}).join('')+
+ `<button class="ghost wide" id="movesLink">Your moves and settings</button>`;
+}
+
+/* Shared result screen */
+function result(o){
+ stopAll();setPills('');
+ const r=o.score/o.max;
+ $('main').innerHTML=stage(`<div style="text-align:center"><div class="endscore"><span id="endN">0</span><span style="font-size:.4em">${o.unit||'/'+o.max}</span></div><div class="rank">${esc(o.rank)}</div><div class="sub">${o.sub}</div></div>`,'enter '+(r>=.6?'laugh':''))+
+ (o.extra||'')+`<div class="row"><button class="go" data-go="${scr}">Play again</button><button class="ghost" data-go="home">Lineup</button></div>${o.rows?`<ul class="log">${o.rows}</ul>`:''}`;
+ countTo($('endN'),0,o.score);
+ if(r>=.6)later(()=>burst('laugh'),700);
+}
+
+/* Word Chain */
+const WORDS=['coffee','Mondays','the gym','cats','pizza','rain','weddings','airports','phones','socks','the dentist','karaoke','traffic','birthdays','camping','pineapple','elevators','dogs','sleep','homework','the beach','taxes','robots','ice cream','wifi','grandma','sushi','the bus','pianos','snow','holidays','laundry','emails','dancing','the moon','cheese','bicycles','selfies','horror films','breakfast'];
+const CRANK=a=>a<3?'Lightning brain':a<6?'Quick thinker':a<10?'Steady flow':'Scenic route';
+const fmt=s=>{s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+P.chains=P.chains||[];
+function startChain(word){
+ g={w:[word||WORDS[Math.floor(Math.random()*WORDS.length)]],as:[],r:0,t0:0,tr:0,secs:[],phase:'play',bridge:'',rate:null,own:false};
+ chainRound(true);
+}
+function chainPills(){setPills(`<span class="pill">Word ${Math.min(g.r+1,5)}/5</span><span class="pill">Time <b id="swN">${fmt(g.tr)}</b></span>`)}
+function chainStage(){
+ const trail=g.w.slice(0,-1).map(x=>`<span class="tchip">${esc(x)}</span><span class="tarr">›</span>`).join('');
+ return `<div class="trail">${trail}</div><p class="ctx" style="text-align:center">${g.r===0?'Your starting word':'Your last pick is the new word'}</p><div class="bigword" id="bw">${esc(g.w[g.w.length-1])}</div><p class="ctx" style="text-align:center;margin:12px 0 0">Name three things it makes you think of.</p>`;
+}
+function chainRound(first){
+ stopAll();chainPills();
+ const cur=g.w[g.w.length-1];
+ $('main').innerHTML=stage(chainStage(),first?'enter':'')+`<section class="panel"><div class="assoc">
+ ${[0,1,2].map(i=>`<label class="aw"><span>${i<2?i+1:'3 · next word'}</span><input id="a${i}" type="text" maxlength="40" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="${i<2?'next':'go'}" placeholder="${i<2?'Association '+(i+1):'This one becomes the next word'}"></label>`).join('')}
+ </div><p class="toast" id="cErr" style="text-align:left;margin:8px 0 0"></p>
+ <button class="go" id="chainGo">${g.r<4?'Chain it':'Finish the chain'}</button>
+ ${g.r===0?`<div class="row"><button class="ghost" id="chainShuffle">New word</button><button class="ghost" id="chainOwnBtn">Pick my own</button></div><div id="ownBox" hidden class="row"><input id="ownIn" type="text" maxlength="30" placeholder="Type a starting word" autocapitalize="none"><button class="ghost" id="ownGo" style="flex:none">Use it</button></div>`:''}</section>`;
+ try{$('a0').focus({preventScroll:true})}catch(e){}
+ g.t0=performance.now();const base=g.tr;
+ const f=t=>{g.tr=base+(t-g.t0)/1000;const n=$('swN');if(n)n.textContent=fmt(g.tr);clk=requestAnimationFrame(f)};clk=requestAnimationFrame(f);
+}
+function chainSubmit(){
+ const v=[0,1,2].map(i=>($('a'+i).value||'').trim());
+ const cur=g.w[g.w.length-1].toLowerCase();
+ const miss=v.findIndex(x=>!x);
+ if(miss>-1){$('cErr').textContent='Three words, please. Anything goes, even silly ones.';$('a'+miss).focus();$('a'+miss).parentNode.classList.remove('nudge');void $('a'+miss).offsetWidth;$('a'+miss).parentNode.classList.add('nudge');return}
+ if(v[2].toLowerCase()===cur){$('cErr').textContent='Your third word needs to be new, so the chain can move on.';$('a2').focus();return}
+ if(clk)cancelAnimationFrame(clk);clk=null;
+ g.secs.push(Math.round((performance.now()-g.t0)/100)/10);g.as.push(v);g.w.push(v[2]);g.r++;
+ if(document.activeElement)document.activeElement.blur();
+ const bw=$('bw');if(bw&&!RM.matches){bw.classList.add('out')}
+ later(()=>{if(g.r<5){chainRound(false);const b=$('bw');if(b)b.classList.add('in')}else chainEnd()},RM.matches?0:320);
+}
+function chainEnd(){
+ stopAll();g.phase='bridge';setPills('');
+ const tot=g.secs.reduce((a,b)=>a+b,0),avg=tot/15;
+ g.tot=tot;g.avg=avg;
+ if(!P.g.chain||avg<P.g.chain)P.g.chain=Math.round(avg*10)/10;
+ P.chains.unshift({w:g.w,as:g.as,s:Math.round(tot),d:today(),b:'',r:null});P.chains=P.chains.slice(0,10);save();
+ const path=g.w.map((x,i)=>`<li style="--i:${i}"><b>${esc(x)}</b>${i<5?`<small>${g.as[i].slice(0,2).map(esc).join(', ')} · ${g.secs[i]}s</small>`:''}</li>`).join('');
+ $('main').innerHTML=stage(`<div class="rank" style="display:block;text-align:center;margin:0 0 14px">${esc(CRANK(avg))}</div><ol class="cpath">${path}</ol><p class="sub" style="text-align:center">15 words in ${fmt(tot)} · ${avg.toFixed(1)}s a word · Best: ${P.g.chain}s a word</p>`,'enter laugh')+
+ `<section class="panel" id="bridgeP"></section><div class="row"><button class="go" data-go="chain">New chain</button><button class="ghost" data-go="home">Lineup</button></div>
+ <h3 class="lasth">Your last chains</h3><ul class="log" id="lastC"></ul>`;
+ bridgeDraw();lastChains();
+ later(()=>{burst('laugh')},g.w.length*220+200);
+}
+function bridgeDraw(){
+ const a=g.w[0],z=g.w[5],p=$('bridgeP');if(!p)return;
+ if(g.phase==='bridge'){
+  const all=[...new Set(g.w.slice(1).concat(g.as.flat()).map(x=>x.trim()).filter(Boolean))];
+  p.innerHTML=`<div class="ph"><label for="brIn">Bonus: use it in a chat</label></div><p>Someone says: <strong>"I can't stop thinking about ${esc(a)} lately."</strong> Don't answer it head-on. Pick one of your words and go somewhere they don't expect.</p>
+  <div class="cwords">${all.map(x=>`<button data-cw="${esc(x)}" aria-pressed="false">${esc(x)}</button>`).join('')}</div>
+  <textarea id="brIn" rows="2" maxlength="220" placeholder="Tap a word above, then write your reply"></textarea>
+  <button class="hintbtn" id="brHint">Need a nudge?</button><p class="hint" id="brH" hidden>Start with the jump: "${esc(a)}? That reminds me of ${esc(z)}..." then turn it into a playful question, like "So does that mean you...?"</p>
+  <div class="row"><button class="go" id="brLock">Lock it in</button><button class="ghost" id="brSkip">Skip</button></div>`;
+ }else if(g.phase==='rate'){
+  p.innerHTML=`<div class="minebub" style="margin-top:0"><span class="who">Your reply</span>${esc(g.bridge)}</div><div class="cmp" style="border:0;margin-top:8px;padding-top:0"><h3>Would it get a laugh?</h3><div class="seg">${['Big laugh','Smile','Not yet'].map((x,i)=>`<button data-br="${i}">${x}</button>`).join('')}</div></div>`;
+ }else{
+  p.innerHTML=g.bridge?`<div class="minebub" style="margin-top:0"><span class="who">Your reply · ${['big laugh','smile','not yet'][g.rate]}</span>${esc(g.bridge)}</div><p>Saved with this chain. That jump from their subject to your own association is free association at work.</p>`
+   :`<p>Skipped. Next time, try using one of your words in a reply. That jump is where non-linear conversation comes from.</p>`;
+ }
+}
+function bridgeLock(skip){
+ const v=skip?'':($('brIn').value||'').trim();
+ if(!v){g.phase='done';bridgeDraw();return}
+ g.bridge=v;g.phase='rate';P.chains[0].b=v;save();bridgeDraw();
+}
+function bridgeRate(i){g.rate=i;g.phase='done';P.chains[0].r=i;save();bridgeDraw();lastChains();if(i===0)confetti($('fx'))}
+function lastChains(){
+ const l=$('lastC');if(!l)return;
+ l.innerHTML=P.chains.map((c,n)=>`<li style="--i:${n}"><div class="l1"><span>${c.w.map(esc).join(' › ')}</span><b style="color:var(--gold)">${fmt(c.s)}</b></div>${c.b?`<div class="l2">"${esc(c.b)}"</div>`:''}</li>`).join('');
+}
+function chainKey(e){
+ const id=e.target.id;
+ if(e.key!=='Enter')return;
+ if(/^a[01]$/.test(id)){e.preventDefault();$('a'+(+id[1]+1)).focus()}
+ else if(id==='a2'){e.preventDefault();chainSubmit()}
+ else if(id==='ownIn'){e.preventDefault();useOwn()}
+ else if(id==='brIn'&&!e.shiftKey){e.preventDefault();bridgeLock()}
+}
+function useOwn(){const v=($('ownIn').value||'').trim();if(v){g.w=[v];g.tr=0;chainRound(true)}}
+/* Split It */
+const SP=[
+ {s:'I went to a wedding in Miami last weekend.',w:['wedding','miami','weekend'],ex:['Wedding: "Did anyone object, or was it a boring one?"','Miami: "So the dress code was sunscreen?"','Weekend: "A whole weekend? That\'s not a wedding, that\'s a festival."']},
+ {s:'My brother just bought a motorbike for his birthday.',w:['brother','motorbike','birthday'],ex:['Brother: "Is he the sensible sibling, or are you?"','Motorbike: "Leather jacket included, or sold separately?"','Birthday: "Most people settle for cake."']},
+ {s:'I spent all Sunday baking bread with my grandma.',w:['sunday','bread','grandma'],ex:['Sunday: "A whole Sunday? That bread had better be life-changing."','Bread: "Are you taking orders? Asking for a friend. The friend is me."','Grandma: "Does she guard the recipe like a state secret?"']},
+ {s:'Our flight to Rome got delayed, so we slept at the airport.',w:['flight','rome','airport'],ex:['Flight: "Delayed by hours, or by geological eras?"','Rome: "Please tell me the pasta made up for it."','Airport: "Which chair did you get, the bad one or the worse one?"']},
+ {s:'I started a pottery class after work on Tuesdays.',w:['pottery','work','tuesdays'],ex:['Pottery: "Have you made a bowl yet, or just a series of ashtrays?"','Work: "So at 5pm you turn into a different person."','Tuesdays: "Bold. Tuesday is usually the day nothing happens."']},
+ {s:'My dog ate my headphones during the football match.',w:['dog','headphones','football'],ex:['Dog: "Does he have a favourite brand, or is he not fussy?"','Headphones: "So he\'s wireless now too."','Football: "Was he protesting the score?"']},
+ {s:'We went camping in the rain for my graduation.',w:['camping','rain','graduation'],ex:['Camping: "Whose idea was it, and are they still in the family?"','Rain: "So less camping, more swimming."','Graduation: "Nothing says congratulations like a wet sleeping bag."']},
+ {s:'I got a new job at a bakery near the beach.',w:['job','bakery','beach'],ex:['Job: "Congratulations! Do I call you chef now?"','Bakery: "So you\'re my new best friend. What time do the croissants come out?"','Beach: "Sand in the sandwiches: feature or bug?"']}
+];
+const norm=x=>x.toLowerCase().replace(/[^a-z]/g,'');
+function startSplit(){g={q:shuf(SP.map((_,i)=>i)).slice(0,3),i:0,score:0,log:[]};splitRound()}
+function splitPills(b){setPills(`<span class="pill">${g.i+1}/3</span><span class="pill ${b?'bump':''}">Score <b>${g.score}</b></span>`)}
+function splitRound(){Object.assign(g,{step:0,found:[],miss:0,as:['','',''],br:null,reply:'',rate:null});splitDraw(true);$('main').scrollTop=0}
+function splitTree(){
+ const d=SP[g.q[g.i]];
+ return `<div class="tree"><div class="troot">${esc(d.s)}</div><div class="tcols">${d.w.map((w,n)=>`<div class="tcol ${g.br===n?'on':''}" style="--i:${n}"><span class="ttop">${esc(w[0].toUpperCase()+w.slice(1))}</span><span class="tleaf" id="leaf${n}">${esc(g.as[n])||'...'}</span></div>`).join('')}</div></div>`;
+}
+function splitDraw(first){
+ const d=SP[g.q[g.i]];splitPills(false);
+ if(g.step===0){
+  const words=d.s.split(' ').map((w,n)=>{const k=norm(w),t=d.w.includes(k);return `<button class="wd ${g.found.includes(k)?'hit':''}" data-wd="${n}">${esc(w)}</button>`}).join(' ');
+  $('main').innerHTML=stage(`<p class="ctx">Someone says:</p><div class="sent">${words}</div>`,first?'enter':'')+`<p class="prompt" id="spMsg">Tap the three topics hiding in this sentence. Each one is a direction the chat could go.</p>`;
+  return;
+ }
+ if(g.step===1){
+  $('main').innerHTML=stage(splitTree())+`<section class="panel"><div class="ph"><label>What does each one remind you of?</label></div><div class="assoc">${d.w.map((w,n)=>`<label class="aw"><span>${esc(w[0].toUpperCase()+w.slice(1))}</span><input id="s${n}" data-leaf="${n}" type="text" maxlength="30" autocomplete="off" autocapitalize="none" enterkeyhint="${n<2?'next':'go'}" placeholder="First thing that comes to mind"></label>`).join('')}</div><p class="hint">No right or wrong answers. Fast beats clever.</p><button class="go" id="spGrow">Grow the tree</button></section>`;
+  try{$('s0').focus({preventScroll:true})}catch(e){}
+  return;
+ }
+ if(g.step===2){
+  $('main').innerHTML=stage(splitTree())+`<section class="panel"><div class="ph"><label for="spIn">Pick a branch and reply</label></div><div class="seg">${d.w.map((w,n)=>`<button data-brn="${n}" aria-pressed="${g.br===n}">${esc(w[0].toUpperCase()+w.slice(1))}<small>${esc(g.as[n]||'no word')}</small></button>`).join('')}</div>
+  <textarea id="spIn" rows="2" maxlength="220" style="margin-top:10px" placeholder="Don't answer the whole sentence. Go down one branch."></textarea>
+  <div class="row"><button class="go" id="spLock">Lock it in</button><button class="ghost" id="spSkip">I'm stuck</button></div></section>`;
+  return;
+ }
+ $('main').innerHTML=stage(splitTree())+`${g.reply?`<div class="minebub"><span class="who">You said</span>${esc(g.reply)}</div>`:''}<section class="panel"><div class="ph"><label>Three ways it could have gone</label></div><ul class="ans" style="list-style:none;padding:0">${d.ex.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+ <p>One sentence, three directions. You never have to answer the whole thing, and you're never stuck for something to say.</p>
+ ${g.reply&&g.rate===null?`<div class="cmp"><h3>How did yours land?</h3><div class="seg">${['Playful and kind','Close','Not yet'].map((x,i)=>`<button data-sr="${i}">${x}<small>+${2-i}</small></button>`).join('')}</div></div>`:`<button class="go" id="spNext">${g.i<2?'Next sentence':'See your score'}</button>`}</section>`;
+}
+function splitTap(n,btn){
+ const d=SP[g.q[g.i]],k=norm(d.s.split(' ')[n]);
+ if(g.found.includes(k))return;
+ if(d.w.includes(k)){g.found.push(k);btn.classList.add('hit');
+  if(g.found.length===3){const p=3-Math.min(3,g.miss);g.score+=p;splitPills(true);burst('chuckle');later(()=>{g.step=1;splitDraw()},650)}
+  else $('spMsg').textContent=`Good. ${3-g.found.length} more to find.`}
+ else{g.miss++;btn.classList.remove('nope');void btn.offsetWidth;btn.classList.add('nope');$('spMsg').textContent='That one is glue, not a topic. Look for the people, places and things.'}
+}
+function splitGrow(){
+ g.as=[0,1,2].map(n=>($('s'+n).value||'').trim());
+ const c=g.as.filter(Boolean).length;
+ if(!c){$('s0').focus();return}
+ g.score+=c;g.step=2;if(document.activeElement)document.activeElement.blur();splitDraw();splitPills(true);
+}
+function splitLock(skip){g.reply=skip?'':($('spIn').value||'').trim();g.step=3;if(document.activeElement)document.activeElement.blur();splitDraw();
+ const sg=$('stage');if(sg)sg.scrollIntoView({behavior:RM.matches?'auto':'smooth'})}
+function splitRate(i){g.rate=i;g.score+=2-i;splitPills(i<2);if(i===0)burst('laugh');splitDraw()}
+function splitNext(){
+ g.log.push({i:g.q[g.i],r:g.reply});g.i++;
+ if(g.i<3){splitRound();return}
+ P.g.split=Math.max(P.g.split||0,g.score);save();
+ result({score:g.score,max:24,rank:g.score>=20?'Never stuck':g.score>=14?'Branching out':g.score>=8?'Finding the threads':'Warming up',sub:`Best: ${P.g.split}/24`,
+  rows:g.log.map((l,n)=>`<li style="--i:${n}"><div class="l1"><span>${esc(SP[l.i].s)}</span></div>${l.r?`<div class="l2">You: ${esc(l.r)}</div>`:''}</li>`).join('')});
+}
+
+/* Compliment Upgrade */
+// [who, scene, best, obvious, off, why]
+const CU=[
+ ['Your date','They have striking green eyes and are wearing small handmade-looking earrings.','Those earrings are great. Did you pick them out yourself?','You have beautiful eyes.','You\'re so hot.','Eyes like that get complimented constantly. The earrings are a choice they made, so noticing them feels personal. The question keeps things going.'],
+ ['Coworker','They just finished a presentation. They were nervous, but had clearly rehearsed.','You could tell you\'d rehearsed that. Opening with the customer story was a great call.','Good job up there.','You look great when you present.','Praise the effort and one specific choice. At work, keep compliments on the work, not on looks.'],
+ ['Close friend','They redecorated their living room themselves over three weekends.','The lamp in the corner makes the whole room. How long did you hunt for it?','Nice place!','Finally looks like an adult lives here.','Three weekends of effort deserves a specific compliment. The last one is a backhanded jab at how it looked before.'],
+ ['Stranger','At the dog park, their dog comes back the instant it\'s called.','Your dog\'s recall is incredible. That must have taken months.','Cute dog.','You\'re really pretty, by the way.','You\'re complimenting something they worked hard on. With a stranger, commenting on their looks can make them uncomfortable.'],
+ ['Stranger','The barista hands you a latte with a swan drawn in the foam.','A swan? That\'s a steady hand. Mine would be a blob.','Thanks, looks nice.','You should smile more.','Specific, about their skill, with a light self-roast. It takes two seconds and makes their shift better.'],
+ ['Your date','They\'re tall, and they mention they organised a surprise party for their sister.','Pulling off a surprise party takes serious planning. Your sister\'s lucky.','Wow, you\'re really tall.','You have a great body.','Nobody controls their height. Organising a party says something about who they are, so compliment that.'],
+ ['Coworker','A new colleague, in a bright patterned shirt, just fixed a bug that had stumped the team for a week.','Tracking that bug down was impressive. How did you even think to look there?','Nice shirt.','You\'re smarter than you look.','The shirt is fine, but the bug took real thought. Compliment the thing with the most effort behind it.'],
+ ['Close friend','They just ran their first 10K. Three months ago they hated running.','Three months ago you hated running. That\'s real discipline.','Congrats!','You don\'t look like a runner.','You noticed the journey, not just the result. That\'s the part they\'re proudest of.'],
+ ['Stranger','At a party, the host tells you they built the playlist themselves.','This playlist is perfect. Going from old soul into this? Bold, and it worked.','Great party.','Nice house. Must have cost a fortune.','They told you what they put effort into, so compliment exactly that, with a detail that proves you were listening.'],
+ ['Your date','They have a lovely smile and are wearing a well-worn vintage jacket.','That jacket has stories. Where did you find it?','You have a nice smile.','You clean up well.','A smile is the obvious pick. The jacket is the less obvious one, and it opens up a story. "You clean up well" hides a dig.']
+];
+const CTAG=['Lands +2','Fine, forgettable +1','Misses'];
+function startCompl(){g={q:shuf(CU.map((_,i)=>i)).slice(0,8),i:0,score:0,pick:null,ord:shuf([0,1,2]),log:[]};complRound(true)}
+function complPills(b){setPills(`<span class="pill">${g.i+1}/8</span><span class="pill ${b?'bump':''}">Score <b>${g.score}</b></span>`)}
+function complRound(first){
+ const c=CU[g.q[g.i]];complPills(false);
+ $('main').innerHTML=stage(`<span class="room">${esc(c[0])}</span><div class="them scene">${esc(c[1])}</div>`,first?'enter':'')+'<div id="cuB"></div>';
+ complBelow();
+}
+function complBelow(){
+ const c=CU[g.q[g.i]],done=g.pick!==null;
+ const opts=g.ord.map((k,n)=>`<li style="--i:${n}"><button class="opt ${k===0?'best':''} ${k===g.pick?'mine':''} ${k===2?'mean':''}" data-cu="${k}" ${done?'disabled':''}>${esc(c[2+k])}${done&&(k===0||k===g.pick)?`<span class="tag">${CTAG[k]}</span>`:''}</button></li>`).join('');
+ $('cuB').innerHTML=`<p class="prompt">${done?'':'Which compliment lands best?'}</p><ul class="opts ${done?'done':''}">${opts}</ul>${done?`<section class="panel"><div class="verdict ${g.pick===0?'':g.pick===1?'v2':'v3'}">${['Lands','Forgettable','Misses'][g.pick]}</div><p>${esc(c[5])}</p><button class="go" id="cuNext">${g.i<7?'Next':'See your score'}</button></section>`:''}`;
+}
+function complPick(k){
+ if(g.pick!==null)return;g.pick=k;g.score+=2-k;g.log.push(k);complPills(k<2);
+ burst(['chuckle','cricket','ouch'][k]);complBelow();
+ later(()=>{const p=document.querySelector('#cuB .panel');if(p)p.scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'nearest'})},300);
+}
+function complNext(){
+ g.i++;g.pick=null;g.ord=shuf([0,1,2]);
+ if(g.i<8){complRound(false);$('main').scrollTop=0;return}
+ P.g.compl=Math.max(P.g.compl||0,g.score);save();
+ result({score:g.score,max:16,rank:g.score>=14?'Genuinely charming':g.score>=10?'Good eye':g.score>=6?'Getting specific':'Stuck on the obvious',sub:`Best: ${P.g.compl}/16`,
+  extra:`<section class="panel"><p>Compliment what people choose or work on, and skip the thing everyone already mentions. Save compliments for when you mean them: given all the time, they mean less.</p></section>`,
+  rows:g.q.map((i,n)=>`<li style="--i:${n}"><div class="l1"><span>${esc(CU[i][2])}</span><b style="color:${g.log[n]===0?'var(--gold)':g.log[n]===2?'var(--red)':'var(--soft)'}">${['Lands','Forgettable','Misses'][g.log[n]]}</b></div></li>`).join('')});
+}
+
+/* ---------- Round 2 games ---------- */
+const optList=(tx,ord,pick,tags,attr)=>`<ul class="opts ${pick!==null?'done':''}">${ord.map((k,n)=>`<li style="--i:${n}"><button class="opt ${k===0?'best':''} ${k===pick?'mine':''} ${k===tx.length-1?'mean':''}" data-${attr}="${k}" ${pick!==null?'disabled':''}>${esc(tx[k])}${pick!==null&&(k===0||k===pick)?`<span class="tag">${tags[k]}</span>`:''}</button></li>`).join('')}</ul>`;
+const seeFb=()=>later(()=>{const p=document.querySelector('#gB .panel');if(p)p.scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'nearest'})},300);
+const vcls=k=>k===0?'':k===1?'v2':'v3';
+
+/* Box It In */
+// [type, who, setup, best, middle, miss, why]
+const BX=[
+ ['ask','Your date','You want to get them talking about films. What do you ask?','Seen anything good lately?','Do you like films?','What\'s your favourite film of all time?','A bounded question is easy to answer. "Of all time" makes people freeze, and a yes-or-no question goes nowhere.'],
+ ['ask','Coworker','You want to ask about their holiday plans.','Any trips you\'re looking forward to this year?','Do you travel much?','Where\'s the best place you\'ve ever been?','"This year" puts a boundary on it. They can answer in two seconds without ranking their whole life.'],
+ ['ask','Stranger','At a party, you want to ask about music.','What have you had on repeat lately?','Do you like music?','Who\'s the greatest band ever?','"Lately" is a small, safe window. "Greatest ever" feels like a test with a wrong answer.'],
+ ['ask','Close friend','You want a restaurant idea.','Been anywhere good recently?','Do you eat out much?','What\'s the best restaurant in the city?','They only have to remember one recent meal, not judge every restaurant in town.'],
+ ['ask','Your date','You want to ask about books.','Read anything lately you\'d recommend?','Are you a reader?','What\'s your all-time favourite book?','Asking for a recommendation lets them hedge. They can name any good book without defending it as the best.'],
+ ['ans','Your date','They ask: "What\'s your favourite movie of all time?"','All time is a lot of pressure, but one I\'d happily rewatch tonight is Paddington 2.','Oh, that\'s so hard. I really can\'t pick just one.','I don\'t know.','Put a boundary on your answer and you\'re answering an easier question. They just want something to talk about.'],
+ ['ans','Coworker','They ask: "What\'s your dream holiday?"','I haven\'t planned the full dream yet, but I\'ve always wanted to see Machu Picchu.','Hmm, there are too many places to choose from.','No idea.','People aren\'t looking for an accurate answer. They want to move things along, so give them something to work with.'],
+ ['ans','Stranger','They ask: "What\'s the best meal you\'ve ever had?"','Ever is tough, but the best thing I ate this month was a taco from a van.','I\'d need to think about that for a while.','Food is food.','You shrank "ever" to "this month" and gave a detail they can ask about.'],
+ ['ans','Close friend','They ask: "Who\'s your favourite band?"','It changes weekly, but right now I can\'t stop playing Fleetwood Mac.','I like all kinds of music, really.','Don\'t have one.','"Right now" turns an impossible ranking into an easy answer.'],
+ ['ans','Your date','They ask: "Where do you see yourself in five years?"','Five years is a stretch, but next year I\'d love to be somewhere with a garden and a dog.','Wow, big question. I\'m not sure.','No clue.','A smaller version of the question, answered warmly. It tells them something real without the pressure.']
+];
+const BTAG={ask:['Easy to answer +2','Goes nowhere +1','Too much pressure'],ans:['Keeps it moving +2','Stalls +1','Dead end']};
+function startBox(){g={q:shuf(BX.map((_,i)=>i)).slice(0,8),i:0,score:0,pick:null,ord:shuf([0,1,2]),log:[]};boxRound(true)}
+function boxRound(first){
+ const c=BX[g.q[g.i]];setPills(`<span class="pill">${g.i+1}/8</span><span class="pill">Score <b>${g.score}</b></span>`);
+ $('main').innerHTML=stage(`<span class="room">${esc(c[1])}</span><div class="them scene">${esc(c[2])}</div>`,first?'enter':'')+'<div id="gB"></div>';boxBelow();
+}
+function boxBelow(){
+ const c=BX[g.q[g.i]],done=g.pick!==null;
+ $('gB').innerHTML=`<p class="prompt">${done?'':c[0]==='ask'?'Pick the question that\'s easiest to answer.':'Pick the answer that keeps things moving.'}</p>${optList(c.slice(3,6),g.ord,g.pick,BTAG[c[0]],'bx')}${done?`<section class="panel"><div class="verdict ${vcls(g.pick)}">${BTAG[c[0]][g.pick].replace(/ \+\d/,'')}</div><p>${esc(c[6])}</p><button class="go" id="bxNext">${g.i<7?'Next':'See your score'}</button></section>`:''}`;
+}
+function boxPick(k){if(g.pick!==null)return;g.pick=k;g.score+=2-k;g.log.push(k);setPills(`<span class="pill">${g.i+1}/8</span><span class="pill ${k<2?'bump':''}">Score <b>${g.score}</b></span>`);burst(['chuckle','cricket','cricket'][k]);boxBelow();seeFb()}
+function boxNext(){
+ g.i++;g.pick=null;g.ord=shuf([0,1,2]);
+ if(g.i<8){boxRound(false);$('main').scrollTop=0;return}
+ P.g.box=Math.max(P.g.box||0,g.score);save();
+ result({score:g.score,max:16,rank:g.score>=14?'Zero pressure':g.score>=10?'Easy to talk to':g.score>=6?'Loosening up':'Still interrogating',sub:`Best: ${P.g.box}/16`,
+  extra:`<section class="panel"><p>Never speak in absolutes. Bounded questions feel safe, so people answer more freely. When you're asked an absolute one, answer a smaller version of it.</p></section>`,
+  rows:g.q.map((i,n)=>`<li style="--i:${n}"><div class="l1"><span>${esc(BX[i][3])}</span><b style="color:${g.log[n]===0?'var(--gold)':'var(--soft)'}">${g.log[n]===0?'Got it':'Missed'}</b></div></li>`).join('')});
+}
+
+/* Role Play Ladder */
+const RP=[
+ {who:'Close friend',ctx:'Your friend takes a wrong turn for the third time.',line:'Okay, I might have got us lost again.',s:[['You are an awesome navigator.','We\'re lost.','You\'re useless at this.'],['Basically Google Maps, but offline.','You\'re a driver.','A pigeon would do better.'],['So, captain, how\'s the scenic route looking?','Where are we?','Can I drive instead?']]},
+ {who:'Coworker',ctx:'A coworker brings homemade cookies for the team.',line:'I baked too many, help yourselves.',s:[['These are dangerously good.','Thanks for the cookies.','Trying to fatten us all up?'],['You\'re the office\'s secret pastry chef.','You bake.','Classic teacher\'s pet move.'],['So, chef, what\'s on next week\'s menu?','What\'s in them?','Did you actually make these?']]},
+ {who:'Your date',ctx:'Your date parallel parks perfectly on the first try.',line:'And... we\'re in.',s:[['That was suspiciously smooth.','Nice parking.','Lucky.'],['You park like a getaway driver.','You\'re a good driver.','Show-off.'],['So what was the last heist, and what was my cut?','Do you drive a lot?','Do it again, then.']]},
+ {who:'Close friend',ctx:'Your friend fixes your wifi in thirty seconds.',line:'There. Try it now.',s:[['That was wizard-level.','Thanks.','Took you long enough.'],['You\'re the IT department of this friendship.','You\'re good with computers.','Such a geek.'],['So, wizard, what are your rates? I pay in pizza.','What was wrong with it?','Why didn\'t you do that sooner?']]},
+ {who:'Stranger',ctx:'At a party, someone tells a story that has everyone laughing.',line:'...and that\'s why I\'m banned from that petting zoo.',s:[['That was a brilliant story.','Funny.','Did that actually happen?'],['You\'re clearly the storyteller of this party.','You tell stories.','You talk a lot.'],['So what\'s the sequel? I need to know what happened to the goat.','Do you know the host?','Anyone else got a story?']]},
+ {who:'Coworker',ctx:'A coworker has untangled the team\'s chaotic calendar.',line:'I colour-coded everything. Sorry, I got carried away.',s:[['This is the most organised thing I\'ve ever seen.','Thanks for doing this.','Bit obsessive, no?'],['You\'re the air traffic controller of this team.','You\'re organised.','Control freak.'],['So, tower, am I cleared for a Friday afternoon off?','When\'s the next meeting?','Who asked you to do this?']]}
+];
+const RSTEP=[['Judgment','Step 1. Make a judgment that gives them a value.','A positive judgment sets the scene. It tells them you\'re on their side before the joke starts.'],['Label','Step 2. Give them a label that fits the judgment.','A label turns the judgment into a character. Flattering or silly works. A put-down doesn\'t.'],['Role','Step 3. Pull them into the role with a question.','The question hands them a part to play. Now it\'s a game for two, not a line from you.']];
+const RTAG=['Playful +2','Flat +1','Put-down'];
+function startRole(){g={q:shuf(RP.map((_,i)=>i)).slice(0,4),i:0,step:0,picks:[],pick:null,ord:shuf([0,1,2]),score:0,log:[]};roleRound(true)}
+function rolePills(b){setPills(`<span class="pill">${g.i+1}/4</span><span class="pill ${b?'bump':''}">Score <b>${g.score}</b></span>`)}
+function roleRungs(){const r=RP[g.q[g.i]];return `<div class="rungs">${RSTEP.map((x,n)=>`<div class="rung ${n===g.step&&g.pick===null?'on':''}"><b>${x[0]}</b><span>${g.picks[n]!==undefined?esc(r.s[n][g.picks[n]]):n===g.step?'Your pick...':''}</span></div>`).join('')}</div>`}
+function roleRound(first){
+ const r=RP[g.q[g.i]];rolePills(false);
+ $('main').innerHTML=stage(`<span class="room">Read the room: ${esc(r.who)}</span><p class="ctx">${esc(r.ctx)}</p><div class="them">${esc(r.line)}</div><div id="rungs">${roleRungs()}</div>`,first?'enter':'')+'<div id="gB"></div>';roleBelow();
+}
+function roleBelow(){
+ const r=RP[g.q[g.i]],done=g.pick!==null;$('rungs').innerHTML=roleRungs();
+ $('gB').innerHTML=`<p class="prompt">${done?'':RSTEP[g.step][1]}</p>${optList(r.s[g.step],g.ord,g.pick,RTAG,'rp')}${done?`<section class="panel"><div class="verdict ${vcls(g.pick)}">${RTAG[g.pick].replace(/ \+\d/,'')}</div><p>${RSTEP[g.step][2]}</p>${g.pick!==0?`<p><strong>The playful one:</strong> ${esc(r.s[g.step][0])}</p>`:''}<button class="go" id="rpNext">${g.step<2?'Next step':g.i<3?'Next situation':'See your score'}</button></section>`:''}`;
+}
+function rolePick(k){if(g.pick!==null)return;g.pick=k;g.picks[g.step]=k;g.score+=2-k;rolePills(k<2);
+ if(g.step===2&&g.picks.every(x=>x===0)){const sg=$('stage');sg.classList.remove('enter');void sg.offsetWidth;sg.classList.add('laugh');burst('laugh')}else burst(['chuckle','cricket','ouch'][k]);
+ roleBelow();seeFb()}
+function roleNext(){
+ g.pick=null;g.ord=shuf([0,1,2]);
+ if(g.step<2){g.step++;roleBelow();$('stage').scrollIntoView({behavior:RM.matches?'auto':'smooth'});return}
+ g.log.push(g.picks);g.picks=[];g.step=0;g.i++;
+ if(g.i<4){roleRound(false);$('main').scrollTop=0;return}
+ P.g.role=Math.max(P.g.role||0,g.score);save();
+ result({score:g.score,max:24,rank:g.score>=21?'Casting director':g.score>=15?'Good scene partner':g.score>=9?'Learning the steps':'Stage fright',sub:`Best: ${P.g.role}/24`,
+  extra:`<section class="panel"><p>Judgment, label, role. Say something good about them, turn it into a character, then ask a question that invites them to play it.</p></section>`,
+  rows:g.q.map((i,n)=>`<li style="--i:${n}"><div class="l1"><span>${esc(RP[i].s[0][0])} ${esc(RP[i].s[1][0])} ${esc(RP[i].s[2][0])}</span><b style="color:var(--gold)">${g.log[n].filter(x=>x===0).length}/3</b></div></li>`).join('')});
+}
+
+/* Double Answer */
+// [who, question, truth, [funny, literal, overshare], follow-up, [right detail, curt, lecture], why]
+const DA=[
+ ['Coworker','What did you do this weekend?','You went skiing for the first time and fell a lot.',['I went skiing. My friends call it falling with style.','I went skiing.','Well, Saturday I got up at six, drove three hours, rented boots in a size ten, queued for the lift, and then...'],'Ha! Was it your first time?',['First time. By the end I managed one full run without falling, which I\'m counting as a medal. Have you ever been?','Yeah.','So skiing is all about edge control. You keep your weight over the downhill ski, and the angle of the...'],'The quick, funny version first. When they show interest, add real detail and hand the conversation back.'],
+ ['Your date','What do you do for work?','You\'re an accountant.',['I\'m an accountant. I make numbers behave.','Accountant.','I work in the finance team of a mid-sized logistics firm, mostly accounts payable, though last quarter I moved to...'],'Do you actually like it?',['Weirdly, I do. I like the puzzle of finding where things went wrong. What about you, do you like yours?','It\'s fine.','Well, the thing about double-entry bookkeeping is that every debit has a matching credit, so...'],'Most people don\'t want the full job description. Give them a line they can smile at, then the real answer if they ask.'],
+ ['Stranger','How do you know Sam?','You and Sam were flatmates for two years.',['We survived two years of sharing a fridge. It bonded us.','We were flatmates.','So back in 2019 I was looking for a room, and a friend of a friend posted an advert, and at first I wasn\'t sure, but...'],'Was Sam a good flatmate?',['Mostly great, apart from a strange relationship with washing up. How do you know Sam?','Yes.','Honestly, where do I start. First there was the thing with the bins, then the thermostat, then...'],'The short version makes them curious. The follow-up gets one fun detail and a question back.'],
+ ['Close friend','How was the dentist?','You got one filling.',['I now own one new filling and zero dignity.','Fine. One filling.','So I got there ten minutes early, filled in the form, and the hygienist started with the scraping thing, which...'],'Did it hurt?',['The needle was the worst part. Half my face is still asleep, so enjoy watching me drink this coffee.','No.','Not really, because the anaesthetic blocks the nerve signals, which travel along the...'],'A one-line answer with a picture in it, then a bit more when they ask. No lecture needed.'],
+ ['Coworker','How\'s the new flat?','It\'s small and the neighbours are noisy, but the view is great.',['Tiny, loud, and it has a view that makes me forgive everything.','It\'s good.','Well, it\'s forty square metres on the fourth floor, the kitchen is combined with the living room, the boiler is...'],'Loud?',['The neighbour is learning the drums. He\'s improving, so I\'ve decided to be proud of him. Where are you living these days?','Yeah, neighbours.','The problem is the building has no sound insulation between floors, so low frequencies travel straight through the...'],'Three words and a smile beat a floor plan. When they pick a detail, expand on that one.'],
+ ['Your date','Do you cook?','You have three reliable dishes.',['I have exactly three dishes, and I perform them like greatest hits.','A bit.','I started cooking at university, mostly pasta, then I got into slow cooking, and I bought a cast-iron pan which...'],'What are the three?',['A curry, a pasta and a roast that takes all day. The curry is the headliner. What\'s your signature dish?','Curry, pasta, roast.','For the curry you start by toasting the whole spices, then you fry the onions for exactly twelve minutes, then...'],'Layman\'s answer first, expert answer only when invited, and always pass it back to them.']
+];
+const DTAG=[['Short and fun +2','Accurate, but flat +1','Way too much'],['Right amount +2','Shuts it down +1','A lecture']];
+function startDouble(){g={q:shuf(DA.map((_,i)=>i)).slice(0,5),i:0,step:0,first:null,pick:null,ord:shuf([0,1,2]),score:0,log:[]};dblRound(true)}
+function dblPills(b){setPills(`<span class="pill">${g.i+1}/5</span><span class="pill ${b?'bump':''}">Score <b>${g.score}</b></span>`)}
+function dblRound(first){
+ const c=DA[g.q[g.i]];dblPills(false);
+ $('main').innerHTML=stage(`<span class="room">Read the room: ${esc(c[0])}</span><p class="ctx">The truth: ${esc(c[2])}</p><div id="dQ"></div>`,first?'enter':'')+'<div id="gB"></div>';dblBelow();
+}
+function dblBelow(){
+ const c=DA[g.q[g.i]],done=g.pick!==null,st2=g.step;
+ $('dQ').innerHTML=st2===0?`<div class="them"><span class="who">${esc(c[0])}</span>${esc(c[1])}</div>`:`<div class="rep"><span class="who">You</span>${esc(c[3][g.first])}</div><div class="them" style="margin-top:10px"><span class="who">${esc(c[0])}</span>${esc(c[4])}</div>`;
+ $('gB').innerHTML=`<p class="prompt">${done?'':st2===0?'First, the layman\'s answer. Keep it short.':'They\'re interested. Now give the expert answer.'}</p>${optList(st2===0?c[3]:c[5],g.ord,g.pick,DTAG[st2],'da')}${done?`<section class="panel"><div class="verdict ${vcls(g.pick)}">${DTAG[st2][g.pick].replace(/ \+\d/,'')}</div><p>${st2===0?'The first answer is a teaser. It should be quick, light and leave them wanting more.':esc(c[6])}</p><button class="go" id="daNext">${st2===0?'They ask a follow-up':g.i<4?'Next question':'See your score'}</button></section>`:''}`;
+}
+function dblPick(k){if(g.pick!==null)return;g.pick=k;if(g.step===0)g.first=k;g.score+=2-k;dblPills(k<2);burst(['chuckle','cricket','cricket'][k]);dblBelow();seeFb()}
+function dblNext(){
+ g.pick=null;g.ord=shuf([0,1,2]);
+ if(g.step===0){g.step=1;dblBelow();$('stage').scrollIntoView({behavior:RM.matches?'auto':'smooth'});return}
+ g.step=0;g.first=null;g.i++;
+ if(g.i<5){dblRound(false);$('main').scrollTop=0;return}
+ P.g.dbl=Math.max(P.g.dbl||0,g.score);save();
+ result({score:g.score,max:20,rank:g.score>=18?'Leaves them wanting more':g.score>=13?'Good pacing':g.score>=8?'Finding the balance':'Too much or too little',sub:`Best: ${P.g.dbl}/20`,
+  extra:`<section class="panel"><p>Double answers: a short, playful layman's answer first. Save the expert answer for when they show they're interested, then pass the conversation back.</p></section>`,
+  rows:g.q.map((i,n)=>`<li style="--i:${n}"><div class="l1"><span>${esc(DA[i][1])}</span></div><div class="l2">${esc(DA[i][3][0])}</div></li>`).join('')});
+}
+
+/* Read the Room */
+// [their line or situation, your line, [close friend, coworker, date, stranger], why]
+const RR=[
+ ['They ask if it\'s cold outside.','Cold enough to freeze your balls off.',[1,0,0,0],'Crude humour is for people who already know you. Everyone else just hears the crude part.'],
+ ['They say: "Hot enough for you?"','I just watched a pigeon order an iced latte.',[1,1,1,1],'A clean, silly picture offends nobody. It works in every room.'],
+ ['They show up with a bold new haircut.','Did you lose a bet, or win one?',[1,0,0,0],'Teasing how someone looks needs real trust. A best mate knows you\'re joking. Nobody else can be sure.'],
+ ['They call you a nerd.','Correct. Please address me as Doctor Nerd.',[1,1,1,1],'When the joke is on you, nobody gets hurt. Agree and amplify is safe everywhere.'],
+ ['They say they\'ve been learning guitar for a week.','So you\'re headlining next month? I want backstage passes.',[1,1,1,1],'This tease is really a compliment about their choice. It makes anyone feel good.'],
+ ['They stall the car at the lights.','You\'re the worst driver I know, and I know my grandmother.',[1,0,0,0],'A roast only works when they\'re certain you like them. With anyone else it\'s just criticism.'],
+ ['They\'ve asked you five questions in a row.','Is this a date or a job interview? Because I think I\'d hire you.',[0,0,1,0],'Flirty teasing belongs on a date. From a coworker or a stranger it would feel out of place.'],
+ ['They take a wrong turn.','Classic you. If there\'s a wrong turn, you\'ll find it.',[1,0,0,0],'"Classic you" needs shared history. Without it, it sounds like a complaint.'],
+ ['You notice their vintage jacket.','That jacket has stories. Where did you find it?',[1,1,1,1],'A genuine compliment about a choice they made is welcome from anyone.'],
+ ['They walk in dressed up for the evening.','You look amazing tonight.',[1,0,1,0],'Lovely from a date or a close friend. From a coworker or a stranger, comments on looks can make people uncomfortable.']
+];
+const ROOMS=['Close friend','Coworker','Your date','Stranger'];
+function startRoom(){g={q:shuf(RR.map((_,i)=>i)).slice(0,6),i:0,sel:[0,0,0,0],checked:false,score:0,log:[]};roomRound(true)}
+function roomPills(b){setPills(`<span class="pill">${g.i+1}/6</span><span class="pill ${b?'bump':''}">Score <b>${g.score}</b></span>`)}
+function roomRound(first){
+ const c=RR[g.q[g.i]];roomPills(false);
+ $('main').innerHTML=stage(`<p class="ctx">${esc(c[0])}</p><div class="rep" style="margin-left:0;border-radius:20px 20px 20px 6px;transform-origin:0 100%"><span class="who">You'd say</span>${esc(c[1])}</div>`,first?'enter':'')+'<div id="gB"></div>';roomBelow();
+}
+function roomBelow(){
+ const c=RR[g.q[g.i]];
+ $('gB').innerHTML=`<p class="prompt">${g.checked?'':'Who would this land well with? Tap everyone it works for, then check.'}</p><div class="rtiles">${ROOMS.map((r,n)=>{const right=g.checked&&!!g.sel[n]===!!c[2][n];return `<button class="rt ${g.checked?(right?'ok':'no'):''}" data-rm="${n}" aria-pressed="${!!g.sel[n]}" ${g.checked?'disabled':''} style="--i:${n}">${r}${g.checked?`<small>${c[2][n]?'Works here':'Wrong room'}</small>`:''}</button>`}).join('')}</div>
+ ${g.checked?`<section class="panel"><div class="verdict ${g.last===4?'':g.last>=2?'v2':'v3'}">${g.last} of 4 right</div><p>${esc(c[3])}</p><button class="go" id="rmNext">${g.i<5?'Next line':'See your score'}</button></section>`:`<button class="go" id="rmCheck">Check</button>`}`;
+}
+function roomCheck(){
+ const c=RR[g.q[g.i]];g.checked=true;g.last=g.sel.filter((x,n)=>!!x===!!c[2][n]).length;g.score+=g.last;g.log.push(g.last);roomPills(g.last>=3);
+ burst(g.last===4?'laugh':g.last>=2?'chuckle':'ouch');roomBelow();seeFb();
+}
+function roomNext(){
+ g.i++;g.sel=[0,0,0,0];g.checked=false;
+ if(g.i<6){roomRound(false);$('main').scrollTop=0;return}
+ P.g.room=Math.max(P.g.room||0,g.score);save();
+ result({score:g.score,max:24,rank:g.score>=22?'Reads any room':g.score>=17?'Good radar':g.score>=11?'Tuning in':'Wrong room, again',sub:`Best: ${P.g.room}/24`,
+  extra:`<section class="panel"><p>The same line can be a gift or an insult, depending on who hears it. The closer you are, the cheekier you can be. When in doubt, joke about the situation or yourself.</p></section>`,
+  rows:g.q.map((i,n)=>`<li style="--i:${n}"><div class="l1"><span>${esc(RR[i][1])}</span><b style="color:${g.log[n]===4?'var(--gold)':'var(--soft)'}">${g.log[n]}/4</b></div><div class="l2">Works with: ${ROOMS.filter((_,k)=>RR[i][2][k]).join(', ').toLowerCase()}</div></li>`).join('')});
+}
+
+if(window.visualViewport){const vv=()=>document.documentElement.style.setProperty('--vh',visualViewport.height+'px');visualViewport.addEventListener('resize',vv);vv()}
+document.addEventListener('input',e=>{const n=e.target.dataset&&e.target.dataset.leaf;if(n!==undefined&&$('leaf'+n))$('leaf'+n).textContent=e.target.value.trim()||'...'});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||b.disabled)return;
+ if(b.dataset.go)go(b.dataset.go);
+ else if(b.dataset.br!==undefined)bridgeRate(+b.dataset.br);
+ else if(b.dataset.wd!==undefined)splitTap(+b.dataset.wd,b);
+ else if(b.dataset.brn!==undefined){g.br=+b.dataset.brn;document.querySelectorAll('[data-brn]').forEach(x=>x.setAttribute('aria-pressed',x===b));document.querySelectorAll('.tcol').forEach((x,n)=>x.classList.toggle('on',n===g.br));$('spIn').focus()}
+ else if(b.dataset.sr!==undefined)splitRate(+b.dataset.sr);
+ else if(b.dataset.cu!==undefined)complPick(+b.dataset.cu);
+ else if(b.dataset.bx!==undefined)boxPick(+b.dataset.bx);
+ else if(b.dataset.rp!==undefined)rolePick(+b.dataset.rp);
+ else if(b.dataset.da!==undefined)dblPick(+b.dataset.da);
+ else if(b.dataset.rm!==undefined){if(!g.checked){const n=+b.dataset.rm;g.sel[n]=g.sel[n]?0:1;b.setAttribute('aria-pressed',!!g.sel[n])}}
+ else if(b.dataset.cw!==undefined){document.querySelectorAll('[data-cw]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('brIn').placeholder='Work "'+b.dataset.cw+'" into your reply';$('brIn').focus()}
+ else if(b.dataset.k!==undefined)pick(+b.dataset.k);
+ else if(b.dataset.self!==undefined)rateSelf(+b.dataset.self);
+ else if(b.dataset.drill)newSet(b.dataset.drill);
+ else if(b.dataset.tm!==undefined){P.timer=+b.dataset.tm;save();$('tmSet').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(st&&st.phase==='write')renderBelow()}
+ else switch(b.id){
+  case 'lockBtn':lock();break;
+  case 'skipBtn':lock(true);break;
+  case 'hintBtn':$('hint').hidden=false;b.hidden=true;break;
+  case 'nextBtn':next();break;
+  case 'againBtn':newSet(st.tech);break;
+  case 'homeBtn':go('home');break;
+  case 'hdrBtn':if(scr==='home')openSheet();else go('home');break;
+  case 'movesLink':openSheet();break;
+  case 'chainGo':chainSubmit();break;
+  case 'spGrow':splitGrow();break;
+  case 'spLock':splitLock();break;
+  case 'spSkip':splitLock(true);break;
+  case 'spNext':splitNext();break;
+  case 'cuNext':complNext();break;
+  case 'bxNext':boxNext();break;
+  case 'rpNext':roleNext();break;
+  case 'daNext':dblNext();break;
+  case 'rmCheck':roomCheck();break;
+  case 'rmNext':roomNext();break;
+  case 'chainShuffle':startChain();break;
+  case 'chainOwnBtn':$('ownBox').hidden=false;b.hidden=true;$('ownIn').focus();break;
+  case 'ownGo':useOwn();break;
+  case 'brLock':bridgeLock();break;
+  case 'brSkip':bridgeLock(true);break;
+  case 'brHint':$('brH').hidden=false;b.hidden=true;break;
+  case 'closeBtn':closeSheet();break;
+  case 'newSetBtn':newSet();break;
+  case 'acceptBtn':P.mission={tech:b.dataset.t,date:today(),done:false};save();b.disabled=true;b.textContent='Mission accepted. Tick it off in Moves';break;
+  case 'doneBtn':P.mission.done=true;P.missions++;save();confetti($('fx'));if(scr==='home')renderHome();else openSheet();break;
+ }
+});
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!$('sheet').hidden){closeSheet();return}
+ if(scr==='chain'&&$('sheet').hidden){chainKey(e);return}
+ if(scr==='split'&&$('sheet').hidden){const id=e.target.id;if(e.key==='Enter'){if(/^s[01]$/.test(id)){e.preventDefault();$('s'+(+id[1]+1)).focus()}else if(id==='s2'){e.preventDefault();splitGrow()}else if(id==='spIn'&&!e.shiftKey){e.preventDefault();splitLock()}}return}
+ if(!$('sheet').hidden||scr!=='club'||!st)return;
+ if(e.target.id==='mineIn'){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();lock()}return}
+ if(st.phase==='pick'&&/^[1-4]$/.test(e.key))pick(st.ord[+e.key-1]);
+ else if(st.phase==='result'&&st.mine&&st.self===null&&/^[1-3]$/.test(e.key))rateSelf(+e.key-1);
+ else if(st.phase==='result'&&$('nextBtn')&&(e.key==='Enter'||e.key===' ')&&document.activeElement.id!=='nextBtn'){e.preventDefault();next()}
+});
+
+window.claude?.hot?.snapshot?.(()=>scr==='club'?st:{});
+const start=d=>{if(d&&Array.isArray(d.q)&&d.q.every(i=>S[i])&&d.phase){st=d;shown=st.score;scr='club';setHdr();renderRound()}else go('home')};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
