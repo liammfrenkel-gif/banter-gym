@@ -1088,7 +1088,7 @@ function renderProg(){
 let ck={a:0,b:0};
 careerInit();
 /* ---------- Round 3: write-first step, typed improv games ---------- */
-const wPanel=(label)=>`<section class="panel"><div class="ph"><label for="wIn">${label}</label></div><textarea id="wIn" rows="2" maxlength="220" placeholder="Type what you'd actually say..." autocomplete="off" autocapitalize="sentences"></textarea><div class="row"><button class="go" id="wGo">Compare with the options</button><button class="ghost" id="wSkip">Skip</button></div></section>`;
+const wPanel=(label)=>`<section class="panel"><div class="ph"><label for="wIn">${label}</label></div><textarea id="wIn" rows="2" maxlength="220" placeholder="Type what you'd actually say..." autocomplete="off" autocapitalize="sentences"></textarea><div class="row"><button class="go" id="wGo">Compare</button><button class="ghost" id="wSkip">Skip</button></div></section>`;
 function wStep(id,label){if(g.mine!==null)return false;$(id).innerHTML=wPanel(label);return true}
 const wBub=()=>g.mine?`<div class="minebub"><span class="who">You wrote</span>${esc(g.mine)}</div>`:'';
 const words=s=>s.trim().split(/\s+/).filter(Boolean).length;
@@ -1200,7 +1200,7 @@ function tNext(){
   rows:g.q.map((i,n)=>`<li style="--i:${n}"><div class="l1"><span>${esc(t.items[i].line)}</span><b style="color:${g.log[n][1]===2?'var(--gold)':'var(--soft)'}">${g.log[n][1]}/2</b></div>${g.log[n][0]?`<div class="l2">You: ${esc(g.log[n][0])}</div>`:''}</li>`).join('')});
 }
 
-const VER='2026-12-10f';
+const VER='2026-12-10g';
 /* keep the box you're typing in clear of the keyboard and its floating bar */
 function kbClear(el){const vv=window.visualViewport;if(!vv||!el.isConnected||document.activeElement!==el)return;
  const lim=vv.offsetTop+vv.height-96,r=el.getBoundingClientRect();if(r.bottom>lim)window.scrollBy({top:r.bottom-lim,behavior:'auto'})}
