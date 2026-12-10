@@ -1203,7 +1203,8 @@ function tNext(){
   rows:g.q.map((i,n)=>`<li style="--i:${n}"><div class="l1"><span>${esc(t.items[i].line)}</span><b style="color:${g.log[n][1]===2?'var(--gold)':'var(--soft)'}">${g.log[n][1]}/2</b></div>${g.log[n][0]?`<div class="l2">You: ${esc(g.log[n][0])}</div>`:''}</li>`).join('')});
 }
 
-const VER='2026-12-10i';
+const VER='2026-12-10j';
+if('serviceWorker' in navigator&&/github\.io$|^localhost$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* keep the box you're typing in clear of the keyboard and its floating bar */
 function kbClear(el){const vv=window.visualViewport;if(!vv||!el.isConnected||document.activeElement!==el)return;
  const lim=vv.offsetTop+vv.height-96,r=el.getBoundingClientRect();if(r.bottom>lim)window.scrollBy({top:r.bottom-lim,behavior:'auto'})}
