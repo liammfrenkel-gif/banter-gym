@@ -7,6 +7,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Banter Gym">
 <meta name="theme-color" content="#1c0e0c">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="apple-touch-icon.png">
 <title>Banter Gym</title>
 <meta name="claude:search" content="A phone-friendly banter trainer on a comedy-club stage with eleven short games where you type your own line first: Comeback Club, Word Chain, Split It, Compliment Upgrade, Box It In, Role Play Ladder, Double Answer, Read the Room, plus improv games Yes And, Callback and Follow-Up. Each game ends with an if-then real-world mission. Earn Laughs to climb from open mic to comedy legend, with daily streaks and a progress screen. Like an improv or conversation-skills practice game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -625,7 +627,7 @@ function renderHome(){
  const m=P.mission&&!P.mission.done?P.mission:null,t=dkey(),played=id=>P.day.d===t&&P.day.g[id];
  const last=id=>{for(let i=P.hist.length-1;i>=0;i--)if(P.hist[i].g===id)return i;return -1};
  const nx=GAMES.slice().sort((a,b)=>last(a.id)-last(b.id))[0],left=GAMES.filter(x=>!played(x.id)).length;
- const tile=(id,i)=>{const x=GAMES.find(y=>y.id===id),b=x.b();return `<button class="gtile" data-go="${x.id}" style="--i:${i}"><span class="gicon" style="--c:${x.c}"><svg viewBox="0 0 36 36" fill="currentColor" aria-hidden="true">${x.ic}</svg></span><h3>${x.n}</h3><p>${SHORT[x.id]}</p><span class="best ${played(x.id)?'dn':''}">${played(x.id)?'Done today':b?'Best '+esc(b):'New'}</span></button>`};
+ const tile=(id,i)=>{const x=GAMES.find(y=>y.id===id),b=x.b();return `<button class="gtile" data-go="${x.id}" style="--i:${i}"><span class="gicon" style="--c:${x.c}"><svg viewBox="0 0 36 36" fill="currentColor" aria-hidden="true">${x.ic}</svg></span><h3>${x.n}</h3><p>${SHORT[x.id]}</p><span class="best ${played(x.id)?'dn':''}">${played(x.id)?'Done today':b?'Best '+esc(b):''}</span></button>`};
  $('main').innerHTML=stage(`<div class="marq"><span class="mq">Tonight's lineup</span><p>${left?`${left} of ${GAMES.length} games still pay full Laughs today.`:'Every game played today. Replays pay half.'}</p></div>`,'enter short')+
  careerHome()+
  `<button class="upnext" data-go="${nx.id}"><span><small>Up next</small><b>${nx.n}</b><em>${esc(nx.d)}</em></span><i>Play</i></button>`+
@@ -1201,7 +1203,7 @@ function tNext(){
   rows:g.q.map((i,n)=>`<li style="--i:${n}"><div class="l1"><span>${esc(t.items[i].line)}</span><b style="color:${g.log[n][1]===2?'var(--gold)':'var(--soft)'}">${g.log[n][1]}/2</b></div>${g.log[n][0]?`<div class="l2">You: ${esc(g.log[n][0])}</div>`:''}</li>`).join('')});
 }
 
-const VER='2026-12-10h';
+const VER='2026-12-10i';
 /* keep the box you're typing in clear of the keyboard and its floating bar */
 function kbClear(el){const vv=window.visualViewport;if(!vv||!el.isConnected||document.activeElement!==el)return;
  const lim=vv.offsetTop+vv.height-96,r=el.getBoundingClientRect();if(r.bottom>lim)window.scrollBy({top:r.bottom-lim,behavior:'auto'})}
