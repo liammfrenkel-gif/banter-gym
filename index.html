@@ -127,7 +127,7 @@ body[data-tier="2"] .crowd .h:nth-child(4n){display:none}
 .ck[aria-pressed=true]{border-color:var(--gold)}.ck[aria-pressed=true] b{color:var(--gold)}
 .note{margin:6px 0 0;font-size:13px;color:var(--soft)}
 .exh{margin:0 0 6px;font-size:16px}
-.exl{margin:0 0 8px;padding:10px 14px;background:var(--gold);color:var(--ink);border-radius:16px 16px 6px 16px;font-size:15px}
+.panel p.exl,.exl{margin:0 0 8px;padding:10px 14px;background:var(--gold);color:var(--ink);border-radius:16px 16px 6px 16px;font-size:15px}
 .rtiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 14px}
 .rt{min-height:68px;padding:10px;border-radius:16px;background:var(--panel);color:var(--light);border:2px solid #fff3d133;font-size:16px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;animation:up .45s var(--spring) both;animation-delay:calc(var(--i)*70ms);transition:background .2s,color .2s,transform .15s}
 .rt[aria-pressed=true]{background:var(--gold);color:var(--ink);border-color:var(--gold)}
@@ -1187,7 +1187,11 @@ function tNext(){
   rows:g.q.map((i,n)=>`<li style="--i:${n}"><div class="l1"><span>${esc(t.items[i].line)}</span><b style="color:${g.log[n][1]===2?'var(--gold)':'var(--soft)'}">${g.log[n][1]}/2</b></div>${g.log[n][0]?`<div class="l2">You: ${esc(g.log[n][0])}</div>`:''}</li>`).join('')});
 }
 
-const VER='2026-12-10d';
+const VER='2026-12-10e';
+/* keep the box you're typing in clear of the keyboard and its floating bar */
+function kbClear(el){const vv=window.visualViewport;if(!vv||!el.isConnected||document.activeElement!==el)return;
+ const lim=vv.offsetTop+vv.height-96,r=el.getBoundingClientRect();if(r.bottom>lim)window.scrollBy({top:r.bottom-lim,behavior:'auto'})}
+document.addEventListener('focusin',e=>{const el=e.target;if(!el.matches||!el.matches('input,textarea'))return;setTimeout(()=>kbClear(el),350);setTimeout(()=>kbClear(el),800)});
 let upAt=0;
 async function checkUp(manual){
  const m=$('upMsg');if(manual&&m)m.textContent='Checking...';
