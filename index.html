@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Banter Gym">
 <meta name="theme-color" content="#1c0e0c">
 <title>Banter Gym</title>
-<meta name="claude:search" content="A phone-friendly banter trainer on a comedy-club stage with eleven short games where you type your own line first: Comeback Club, Word Chain, Split It, Compliment Upgrade, Box It In, Role Play Ladder, Double Answer, Read the Room, plus improv games Yes And, Callback and Follow-Up. Each game ends with an if-then real-world mission. Like an improv or conversation-skills practice game.">
+<meta name="claude:search" content="A phone-friendly banter trainer on a comedy-club stage with eleven short games where you type your own line first: Comeback Club, Word Chain, Split It, Compliment Upgrade, Box It In, Role Play Ladder, Double Answer, Read the Room, plus improv games Yes And, Callback and Follow-Up. Each game ends with an if-then real-world mission. Earn Laughs to climb from open mic to comedy legend, with daily streaks and a progress screen. Like an improv or conversation-skills practice game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -89,6 +89,19 @@ textarea{width:100%;background:#fff;color:var(--ink);border:0;border-radius:16px
 .rung{display:grid;grid-template-columns:86px 1fr;gap:10px;align-items:center;min-height:40px;padding:6px 12px;border-radius:12px;background:#0006;border:2px solid #fff3d122;color:var(--light);font-size:14px;line-height:1.3}
 .rung b{font-family:Bungee,Impact,sans-serif;font-size:12px;letter-spacing:.04em;color:var(--gold)}
 .rung.on{border-color:var(--gold);background:#0009}
+.career{text-align:left}.chome{display:block;width:100%;color:#fff;font:inherit;margin-top:14px}
+.xgain{font-family:Bungee,Impact,sans-serif;font-size:30px;line-height:1.1;color:var(--gold)}
+.promo{font-family:Bungee,Impact,sans-serif;font-size:17px;color:#fff;margin-top:4px;animation:stamp .6s var(--spring) .6s both}
+.xline,.xnext{margin:6px 0 0!important;font-size:13px;color:var(--soft)}
+.xrank{margin:8px 0 6px!important;color:#fff!important;font-size:15px}.xrank b{color:var(--gold)}
+.xbar{height:10px;border-radius:5px;background:#ffffff1f;overflow:hidden}.xbar i{display:block;height:100%;background:var(--gold);border-radius:5px;transition:width .8s ease}
+.pg{margin:12px 0 0}.pg .l1,.pgl{display:flex;justify-content:space-between;gap:10px;font-size:15px;margin-bottom:5px}.pg b,.pgl b{color:var(--gold)}
+.xq{margin:12px 0 6px!important;color:#fff!important;font-weight:500}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.scale button{min-height:46px;border-radius:12px;background:#ffffff17;color:#fff;font-weight:700}.scale button[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+.weeks{display:flex;gap:10px;align-items:flex-end;height:90px;margin-top:14px}.wk{flex:1;max-width:44px;height:100%;display:flex;gap:3px;align-items:flex-end}.wk span{flex:1;background:var(--gold);border-radius:4px 4px 0 0;min-height:4px}.wk .b2{background:var(--light)}
+body[data-tier="0"] .crowd .h:not(:nth-child(3n+2)){display:none}
+body[data-tier="1"] .crowd .h:nth-child(2n){display:none}
+body[data-tier="2"] .crowd .h:nth-child(4n){display:none}
 .cks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .ck{background:var(--panel);color:var(--light);border:2px solid #fff3d133;border-radius:14px;min-height:56px;padding:8px 10px;font-size:14px;text-align:left;line-height:1.25}
 .ck b{display:block;font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:13px;color:var(--soft)}
@@ -525,7 +538,7 @@ function renderEnd(){
  const sub=st.tech?`Drill: ${esc(T[st.tech].n)}`:`Best set: ${P.best50}/50 · Sets played: ${P.sets}`;
  const accepted=P.mission&&P.mission.tech===mt&&!P.mission.done;
  $('main').innerHTML=stage(`<div style="text-align:center"><div class="endscore"><span id="endN">0</span><span style="font-size:.4em">/${max}</span></div><div class="rank">${rankOf(r)}</div><div class="sub">${sub}<br>Longest streak: ${st.top}</div></div>`,'enter '+(r>=.6?'laugh':''))+
- `${missionCard(mt)}
+ `${award('club',r,st.log.filter(l=>l.m).length,st.q.length)}${missionCard(mt)}
  <div class="row"><button class="go" id="againBtn">${st.tech?'Drill again':'New set'}</button><button class="ghost" data-go="home">Lineup</button></div><ul class="log">${rows}</ul>`;
  countTo($('endN'),0,st.score);
  if(r>=.6)setTimeout(()=>burst('laugh'),700);
@@ -568,7 +581,7 @@ function stopAll(){stopTimer();if(clk)cancelAnimationFrame(clk);clk=null;gto.for
 function setHdr(){document.body.dataset.scr=scr;$('hdrBtn').textContent=scr==='home'?'Moves':'Lineup';if(scr!=='club'||!st)$('pills').innerHTML=''}
 function setPills(h){$('pills').innerHTML=h}
 function go(s){stopAll();closeSheet();scr=s;setHdr();
- ({home:renderHome,club:()=>newSet(),chain:()=>startChain(),split:startSplit,compl:startCompl,box:startBox,role:startRole,dbl:startDouble,room:startRoom,yes:()=>startT('yes'),cb:()=>startT('cb'),fu:()=>startT('fu')})[s]();window.scrollTo(0,0)}
+ ({home:renderHome,club:()=>newSet(),chain:()=>startChain(),split:startSplit,compl:startCompl,box:startBox,role:startRole,dbl:startDouble,room:startRoom,yes:()=>startT('yes'),cb:()=>startT('cb'),fu:()=>startT('fu'),prog:renderProg})[s]();window.scrollTo(0,0)}
 function runClock(D,onEnd){
  const end=performance.now()+D;
  const f=t=>{const left=Math.max(0,end-t),b=$('clkBar'),n=$('clkN');
@@ -582,7 +595,7 @@ const CLK='<div class="clk"><i id="clkBar"></i></div>';
 function renderHome(){
  const m=P.mission&&!P.mission.done?P.mission:null;
  $('main').innerHTML=stage(`<div class="marq"><span class="mq">Tonight's lineup</span><p>Pick a workout. Short sessions, every day, beat one long one.</p></div>`,'enter short')+
- (m?`<section class="mission" style="animation-delay:.3s"><h3>Your mission</h3><p><strong>${esc(mTitle(m.tech))}.</strong> ${esc(MISSION[m.tech])}</p><button id="doneBtn">I did it</button></section>`:'')+
+ (m?`<section class="mission" style="animation-delay:.3s"><h3>Your mission</h3><p><strong>${esc(mTitle(m.tech))}.</strong> ${esc(MISSION[m.tech])}</p><button id="doneBtn">I did it (+150 Laughs)</button></section>`:'')+careerHome()+
  GAMES.map((x,i)=>{const b=x.b();return `<button class="gcard" data-go="${x.id}" style="--i:${i}"><span class="gicon" style="--c:${x.c}"><svg viewBox="0 0 36 36" fill="currentColor" aria-hidden="true">${x.ic}</svg></span><span><h3>${x.n}</h3><p>${esc(x.d)}</p></span><span class="best">${b?'Best '+esc(b):'New'}</span></button>`}).join('')+
  `<button class="ghost wide" id="movesLink">Your moves and settings</button>`;
 }
@@ -592,7 +605,7 @@ function result(o){
  stopAll();setPills('');
  const r=o.score/o.max;
  $('main').innerHTML=stage(`<div style="text-align:center"><div class="endscore"><span id="endN">0</span><span style="font-size:.4em">${o.unit||'/'+o.max}</span></div><div class="rank">${esc(o.rank)}</div><div class="sub">${o.sub}</div></div>`,'enter '+(r>=.6?'laugh':''))+
- (o.extra||'')+(o.m?missionCard(o.m):'')+`<div class="row"><button class="go" data-go="${scr}">Play again</button><button class="ghost" data-go="home">Lineup</button></div>${o.rows?`<ul class="log">${o.rows}</ul>`:''}`;
+ (o.extra||'')+award(scr,o.score/o.max,(g&&g.typed)||0,o.n||(g&&g.q?g.q.length:1))+(o.m?missionCard(o.m):'')+`<div class="row"><button class="go" data-go="${scr}">Play again</button><button class="ghost" data-go="home">Lineup</button></div>${o.rows?`<ul class="log">${o.rows}</ul>`:''}`;
  countTo($('endN'),0,o.score);
  if(r>=.6)later(()=>burst('laugh'),700);
 }
@@ -643,7 +656,7 @@ function chainEnd(){
  P.chains.unshift({w:g.w,as:g.as,s:Math.round(tot),d:today(),b:'',r:null});P.chains=P.chains.slice(0,10);save();
  const path=g.w.map((x,i)=>`<li style="--i:${i}"><b>${esc(x)}</b>${i<5?`<small>${g.as[i].slice(0,2).map(esc).join(', ')} · ${g.secs[i]}s</small>`:''}</li>`).join('');
  $('main').innerHTML=stage(`<div class="rank" style="display:block;text-align:center;margin:0 0 14px">${esc(CRANK(avg))}</div><ol class="cpath">${path}</ol><p class="sub" style="text-align:center">15 words in ${fmt(tot)} · ${avg.toFixed(1)}s a word · Best: ${P.g.chain}s a word</p>`,'enter laugh')+
- `<section class="panel" id="bridgeP"></section>${missionCard('assoc')}<div class="row"><button class="go" data-go="chain">New chain</button><button class="ghost" data-go="home">Lineup</button></div>
+ `<section class="panel" id="bridgeP"></section>${award('chain',Math.max(.3,Math.min(1,(12-avg)/9)),5,5,{s:Math.round(avg*10)/10})}${missionCard('assoc')}<div class="row"><button class="go" data-go="chain">New chain</button><button class="ghost" data-go="home">Lineup</button></div>
  <h3 class="lasth">Your last chains</h3><ul class="log" id="lastC"></ul>`;
  bridgeDraw();lastChains();
  later(()=>{burst('laugh')},g.w.length*220+200);
@@ -738,7 +751,7 @@ function splitGrow(){
  if(!c){$('s0').focus();return}
  g.score+=c;g.step=2;if(document.activeElement)document.activeElement.blur();splitDraw();splitPills(true);
 }
-function splitLock(skip){g.reply=skip?'':($('spIn').value||'').trim();g.step=3;if(document.activeElement)document.activeElement.blur();splitDraw();
+function splitLock(skip){g.reply=skip?'':($('spIn').value||'').trim();if(g.reply)g.typed=(g.typed||0)+1;g.step=3;if(document.activeElement)document.activeElement.blur();splitDraw();
  const sg=$('stage');if(sg)sg.scrollIntoView({behavior:RM.matches?'auto':'smooth'})}
 function splitRate(i){g.rate=i;g.score+=2-i;splitPills(i<2);if(i===0)burst('laugh');splitDraw()}
 function splitNext(){
@@ -863,7 +876,7 @@ function roleNext(){
  g.log.push(g.picks);g.picks=[];g.step=0;g.i++;
  if(g.i<4){roleRound(false);window.scrollTo(0,0);return}
  P.g.role=Math.max(P.g.role||0,g.score);save();
- result({score:g.score,max:24,m:'role',rank:g.score>=21?'Casting director':g.score>=15?'Good scene partner':g.score>=9?'Learning the steps':'Stage fright',sub:`Best: ${P.g.role}/24`,
+ result({score:g.score,max:24,n:12,m:'role',rank:g.score>=21?'Casting director':g.score>=15?'Good scene partner':g.score>=9?'Learning the steps':'Stage fright',sub:`Best: ${P.g.role}/24`,
   extra:`<section class="panel"><p>Judgment, label, role. Say something good about them, turn it into a character, then ask a question that invites them to play it.</p></section>`,
   rows:g.q.map((i,n)=>`<li style="--i:${n}"><div class="l1"><span>${esc(RP[i].s[0][0])} ${esc(RP[i].s[1][0])} ${esc(RP[i].s[2][0])}</span><b style="color:var(--gold)">${g.log[n].filter(x=>x===0).length}/3</b></div></li>`).join('')});
 }
@@ -898,7 +911,7 @@ function dblNext(){
  g.step=0;g.first=null;g.i++;
  if(g.i<5){dblRound(false);window.scrollTo(0,0);return}
  P.g.dbl=Math.max(P.g.dbl||0,g.score);save();
- result({score:g.score,max:20,m:'double',rank:g.score>=18?'Leaves them wanting more':g.score>=13?'Good pacing':g.score>=8?'Finding the balance':'Too much or too little',sub:`Best: ${P.g.dbl}/20`,
+ result({score:g.score,max:20,n:10,m:'double',rank:g.score>=18?'Leaves them wanting more':g.score>=13?'Good pacing':g.score>=8?'Finding the balance':'Too much or too little',sub:`Best: ${P.g.dbl}/20`,
   extra:`<section class="panel"><p>Double answers: a short, playful layman's answer first. Save the expert answer for when they show they're interested, then pass the conversation back.</p></section>`,
   rows:g.q.map((i,n)=>`<li style="--i:${n}"><div class="l1"><span>${esc(DA[i][1])}</span></div><div class="l2">${esc(DA[i][3][0])}</div></li>`).join('')});
 }
@@ -942,6 +955,66 @@ function roomNext(){
   rows:g.q.map((i,n)=>`<li style="--i:${n}"><div class="l1"><span>${esc(RR[i][1])}</span><b style="color:${g.log[n]===4?'var(--gold)':'var(--soft)'}">${g.log[n]}/4</b></div><div class="l2">Works with: ${ROOMS.filter((_,k)=>RR[i][2][k]).join(', ').toLowerCase()}</div></li>`).join('')});
 }
 
+/* ---------- Career: Laughs, ranks, streaks, progress ---------- */
+const RANKS=[[0,'Open Mic Newcomer'],[300,'Open Mic Regular'],[800,'Opening Act'],[1600,'Feature Act'],[3000,'Headliner'],[5000,'Club Favourite'],[8000,'Touring Comic'],[12000,'Theatre Tour'],[18000,'Arena Act'],[26000,'Comedy Legend']];
+const GNAME={club:'Comeback Club',chain:'Word Chain',split:'Split It',compl:'Compliment Upgrade',box:'Box It In',role:'Role Play Ladder',dbl:'Double Answer',room:'Read the Room',yes:'Yes, And',cb:'Callback',fu:'Follow-Up'};
+const rankIdx=x=>{let i=0;RANKS.forEach((r,n)=>{if(x>=r[0])i=n});return i};
+const dkey=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dnum=k=>{const a=k.split('-');return Math.round(new Date(+a[0],+a[1]-1,+a[2]).getTime()/864e5)};
+const wkey=k=>Math.floor((dnum(k)+3)/7);
+function careerInit(){
+ if(P.xp===undefined)P.xp=0;P.hist=P.hist||[];P.streak=P.streak||{n:0,best:0,last:'',rest:-1};P.day=P.day||{d:'',g:{}};P.check=P.check||[];
+ document.body.dataset.tier=Math.min(3,Math.floor(rankIdx(P.xp)/2+.5));
+}
+function liveStreak(){const s=P.streak;if(!s.last)return 0;const gap=dnum(dkey())-dnum(s.last);return gap<=1||(gap===2&&s.rest!==wkey(dkey()))?s.n:0}
+function touchStreak(){
+ const s=P.streak,t=dkey();if(s.last===t)return;
+ const gap=s.last?dnum(t)-dnum(s.last):99;
+ if(gap===1)s.n++;else if(gap===2&&s.rest!==wkey(t)){s.n++;s.rest=wkey(t);s.usedRest=t}else s.n=1;
+ s.last=t;s.best=Math.max(s.best||0,s.n);
+}
+function award(gid,pct,typed,rounds,extra){
+ pct=Math.max(0,Math.min(1,pct));const t=dkey();if(P.day.d!==t)P.day={d:t,g:{}};
+ touchStreak();
+ const repeat=!!P.day.g[gid];P.day.g[gid]=1;
+ const base=Math.round(100*pct),own=Math.min(60,typed*5),mult=1+Math.min(5,Math.max(0,P.streak.n-1))*.1;
+ const tot=Math.round((base+own)*(repeat?.5:1)*mult);
+ const before=rankIdx(P.xp);P.xp+=tot;const after=rankIdx(P.xp);
+ P.hist.push(Object.assign({d:t,g:gid,p:Math.round(pct*100),w:typed,n:rounds},extra||{}));if(P.hist.length>300)P.hist=P.hist.slice(-300);
+ save();careerInit();
+ return awardCard({tot,base,own,repeat,mult,up:after>before});
+}
+function bar(){const i=rankIdx(P.xp),nx=RANKS[i+1];const pc=nx?Math.round(100*(P.xp-RANKS[i][0])/(nx[0]-RANKS[i][0])):100;
+ return `<div class="xbar"><i style="width:${pc}%"></i></div><p class="xnext">${nx?`${(nx[0]-P.xp).toLocaleString()} Laughs to ${nx[1]}`:'Top of the bill'}</p>`}
+function awardCard(a){
+ if(a.up)later(()=>confetti($('fx')),900);
+ return `<section class="panel career"><div class="xgain">+${a.tot} Laughs</div>${a.up?`<div class="promo">Promoted: ${RANKS[rankIdx(P.xp)][1]}</div>`:''}
+ <p class="xline">Score ${a.base}${a.own?` · Your own lines +${a.own}`:''}${a.repeat?' · Replay today, half':''}${a.mult>1?` · ${P.streak.n}-day streak x${a.mult.toFixed(1)}`:''}</p>
+ <p class="xrank"><b>${RANKS[rankIdx(P.xp)][1]}</b> · ${P.xp.toLocaleString()} Laughs</p>${bar()}</section>`;
+}
+function careerHome(){
+ const s=liveStreak(),wk=wkey(dkey()),due=!P.check.length||P.check[P.check.length-1].w!==wk;
+ return `<button class="panel career chome" data-go="prog"><p class="xrank"><b>${RANKS[rankIdx(P.xp)][1]}</b> · ${P.xp.toLocaleString()} Laughs</p>${bar()}<p class="xline">${s?`${s}-day streak`:'No streak yet. Play one game today to start one.'} · ${due&&P.hist.length?'Weekly check-in ready':'See your progress'}</p></button>`;
+}
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+function renderProg(){
+ setPills('');const wk=wkey(dkey()),done=P.check.length&&P.check[P.check.length-1].w===wk;
+ const games=Object.keys(GNAME).map(id=>{const h=P.hist.filter(x=>x.g===id);if(!h.length)return '';
+  const k=Math.min(3,Math.floor(h.length/2))||1,first=avg(h.slice(0,k).map(x=>x.p)),last=avg(h.slice(-k).map(x=>x.p)),d=Math.round(last-first);
+  const tr=h.length<4?'Play more to see a trend':d>=5?`Up ${d} points`:d<=-5?`Down ${-d} points`:'Holding steady';
+  return `<div class="pg"><div class="l1"><span>${GNAME[id]}</span><b>${Math.round(last)}%</b></div><div class="xbar"><i style="width:${Math.round(last)}%"></i></div><p class="xnext">${h.length} played · ${tr}${id==='chain'&&h[h.length-1].s?` · ${h[h.length-1].s}s a word`:''}</p></div>`}).join('');
+ const rec=P.hist.slice(-10),rn=rec.reduce((x,y)=>x+y.n,0),own=rn?Math.round(100*rec.reduce((x,y)=>x+y.w,0)/rn):0;
+ const chk=P.check.slice(-6);
+ $('main').innerHTML=stage(`<div class="marq"><span class="mq">Your progress</span><p>${RANKS[rankIdx(P.xp)][1]}</p></div>`,'enter short')+
+ `<section class="panel career"><p class="xrank"><b>${RANKS[rankIdx(P.xp)][1]}</b> · ${P.xp.toLocaleString()} Laughs</p>${bar()}<p class="xline">Streak: ${liveStreak()} day${liveStreak()===1?'':'s'} · Best: ${P.streak.best||0} day${P.streak.best===1?'':'s'} · Missions done: ${P.missions}</p><p class="xline">Laughs measure effort. The sections below show whether it's working.</p></section>
+ <section class="panel"><h3 class="exh">In real conversations</h3>${done?`<p>Checked in this week. Come back next week.</p>`:`<p>Once a week, rate the last seven days. This is the measure that matters most.</p><p class="xq">Conversations felt easy</p><div class="scale" id="ckA">${[1,2,3,4,5].map(v=>`<button data-sa="${v}" aria-pressed="false">${v}</button>`).join('')}</div><p class="xq">I made someone laugh or smile</p><div class="scale" id="ckB">${[1,2,3,4,5].map(v=>`<button data-sb="${v}" aria-pressed="false">${v}</button>`).join('')}</div><p class="xnext">1 = not at all, 5 = a lot</p><button class="go" id="ckSave">Save check-in</button>`}
+ ${chk.length?`<div class="weeks">${chk.map(c=>`<div class="wk"><span style="height:${c.a*18}%"></span><span class="b2" style="height:${c.b*18}%"></span></div>`).join('')}</div><p class="xnext">Last ${chk.length} check-in${chk.length>1?'s':''}. Gold: felt easy. Cream: made someone laugh.</p>`:''}</section>
+ <section class="panel"><h3 class="exh">Writing your own lines</h3><div class="l1 pgl"><span>Rounds where you typed, last 10 games</span><b>${own}%</b></div><div class="xbar"><i style="width:${own}%"></i></div><p class="xnext">Typing your own line first is the practice with the best evidence behind it.</p></section>
+ <section class="panel"><h3 class="exh">Skill by game</h3>${games||'<p>Finish a game and your scores will show up here.</p>'}<p class="xnext">Shows your recent average against your first few games.</p></section>
+ <div class="row"><button class="go" data-go="home">Lineup</button></div>`;
+}
+let ck={a:0,b:0};
+careerInit();
 /* ---------- Round 3: write-first step, typed improv games ---------- */
 const wPanel=(label)=>`<section class="panel"><div class="ph"><label for="wIn">${label}</label></div><textarea id="wIn" rows="2" maxlength="220" placeholder="Type what you'd actually say..." autocomplete="off" autocapitalize="sentences"></textarea><div class="row"><button class="go" id="wGo">Compare with the options</button><button class="ghost" id="wSkip">Skip</button></div></section>`;
 function wStep(id,label){if(g.mine!==null)return false;$(id).innerHTML=wPanel(label);return true}
@@ -1011,6 +1084,7 @@ function tBelow(){
 function tLock(skip){
  const x=g.t.items[g.q[g.i]];g.mine=skip?'':($('tIn').value||'').trim();if(!skip&&!g.mine){$('tIn').focus();return}
  if(document.activeElement)document.activeElement.blur();
+ if(g.mine)g.typed=(g.typed||0)+1;
  g.ck=g.mine?g.t.checks.map(c=>!!c[1](g.mine,x)):[false,false];g.phase='fb';
  const n=g.ck.filter(Boolean).length;burst(n===2?'chuckle':n?'chuckle':'cricket');tBelow();
  later(()=>{const p=$('gB');if(p)p.scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'start'})},250);
@@ -1024,7 +1098,7 @@ function tNext(){
   rows:g.q.map((i,n)=>`<li style="--i:${n}"><div class="l1"><span>${esc(t.items[i].line)}</span><b style="color:${g.log[n][1]===2?'var(--gold)':'var(--soft)'}">${g.log[n][1]}/2</b></div>${g.log[n][0]?`<div class="l2">You: ${esc(g.log[n][0])}</div>`:''}</li>`).join('')});
 }
 
-const VER='2026-12-10b';
+const VER='2026-12-10c';
 let upAt=0;
 async function checkUp(manual){
  const m=$('upMsg');if(manual&&m)m.textContent='Checking...';
@@ -1056,6 +1130,7 @@ document.addEventListener('click',e=>{
  else if(b.dataset.self!==undefined)rateSelf(+b.dataset.self);
  else if(b.dataset.drill)newSet(b.dataset.drill);
  else if(b.dataset.ps!==undefined){P.pause=b.dataset.ps==='1';save();$('psSet').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(st&&st.phase==='write'&&scr==='club')renderBelow()}
+ else if(b.dataset.sa!==undefined||b.dataset.sb!==undefined){const k=b.dataset.sa!==undefined?'a':'b';ck[k]=+(b.dataset.sa||b.dataset.sb);b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}
  else if(b.dataset.ck!==undefined){const n=+b.dataset.ck;g.ck[n]=!g.ck[n];b.setAttribute('aria-pressed',g.ck[n]);b.firstChild.textContent=g.ck[n]?'Yes':'Not yet'}
  else if(b.dataset.tm!==undefined){P.timer=+b.dataset.tm;save();$('tmSet').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(st&&st.phase==='write')renderBelow()}
  else switch(b.id){
@@ -1087,15 +1162,16 @@ document.addEventListener('click',e=>{
   case 'closeBtn':closeSheet();break;
   case 'newSetBtn':newSet();break;
   case 'upBtn':checkUp(true);break;
-  case 'wGo':case 'wSkip':{const v=b.id==='wSkip'?'':($('wIn').value||'').trim();if(b.id==='wGo'&&!v){$('wIn').focus();return}g.mine=v;if(document.activeElement)document.activeElement.blur();g.re();break}
-  case 'rwGo':{const v=($('rwIn').value||'').trim();if(!v){$('rwIn').focus();return}g.rw=v;if(document.activeElement)document.activeElement.blur();roomBelow();break}
+  case 'ckSave':if(!ck.a||!ck.b){b.textContent='Pick a number for both first';return}P.check.push({w:wkey(dkey()),d:dkey(),a:ck.a,b:ck.b});P.check=P.check.slice(-52);ck={a:0,b:0};save();renderProg();break;
+  case 'wGo':case 'wSkip':{const v=b.id==='wSkip'?'':($('wIn').value||'').trim();if(b.id==='wGo'&&!v){$('wIn').focus();return}g.mine=v;if(v)g.typed=(g.typed||0)+1;if(document.activeElement)document.activeElement.blur();g.re();break}
+  case 'rwGo':{const v=($('rwIn').value||'').trim();if(!v){$('rwIn').focus();return}g.rw=v;g.typed=(g.typed||0)+1;if(document.activeElement)document.activeElement.blur();roomBelow();break}
   case 'tLock':tLock();break;
   case 'tSkip':tLock(true);break;
   case 'tNext':tNext();break;
   case 'tHintBtn':$('tHint').hidden=false;b.hidden=true;break;
   case 'upPill':doUp();break;
   case 'acceptBtn':P.mission={tech:b.dataset.t,date:today(),done:false};save();b.disabled=true;b.textContent='Mission accepted. Tick it off in Moves';break;
-  case 'doneBtn':P.mission.done=true;P.missions++;save();confetti($('fx'));if(scr==='home')renderHome();else openSheet();break;
+  case 'doneBtn':P.mission.done=true;P.missions++;P.xp+=150;save();careerInit();confetti($('fx'));if(scr==='home')renderHome();else openSheet();break;
  }
 });
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
