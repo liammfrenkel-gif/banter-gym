@@ -20,16 +20,17 @@
    LAYOUT one phone column: bar, stage, your comeback, reply bubbles, feedback; centred up to 560px on wider screens */
 :root{color-scheme:dark;--night:#1c0e0c;--wall:#8a2a1e;--light:#fff3d1;--gold:#ffcf3f;--ink:#1d1412;--soft:#f2d8cc;--panel:#2c1613;--red:#ff6b5b;--spring:cubic-bezier(.34,1.56,.64,1)}
 *{box-sizing:border-box;min-width:0}
-html{-webkit-text-size-adjust:100%;height:100%;overflow:hidden}
-body{margin:0;background:var(--night);color:#fff;font:16px/1.5 Rubik,system-ui,-apple-system,sans-serif;overflow:hidden;height:100%;overscroll-behavior:none;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;overscroll-behavior-y:none;background:var(--night)}
+body{margin:0;background:var(--night);color:#fff;font:16px/1.5 Rubik,system-ui,-apple-system,sans-serif;overflow-x:clip;overscroll-behavior-y:none;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 textarea,input{-webkit-user-select:text;user-select:text}
-.wrap{max-width:560px;margin:0 auto;height:var(--vh,100dvh);display:flex;flex-direction:column}
+.wrap{max-width:560px;margin:0 auto;min-height:100dvh}
 .top,#main{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
-#main{flex:1;min-height:0;overflow-y:auto;overflow-x:clip;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:max(24px,env(safe-area-inset-bottom));scrollbar-width:none}
-#main::-webkit-scrollbar{display:none}
+#main{padding-bottom:max(24px,env(safe-area-inset-bottom))}
+.upill{position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));z-index:8;background:var(--gold);color:var(--ink);font-weight:700;border-radius:999px;padding:0 18px;min-height:46px;box-shadow:0 6px 18px #000a}
+#upMsg{margin:0 0 10px;font-size:14px;color:var(--soft)}
 body:not([data-scr=home]) .stage{min-height:0;padding:16px 16px 64px}
 body:not([data-scr=home]) .crowd{height:58px}
-.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding-top:max(10px,env(safe-area-inset-top));padding-bottom:10px;flex:none}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding-top:max(10px,env(safe-area-inset-top));padding-bottom:10px;position:sticky;top:0;z-index:5;background:var(--night)}
 .logo{font-family:Bungee,Impact,sans-serif;font-size:21px;color:var(--gold);line-height:1;white-space:nowrap}
 #hdrBtn{margin-left:auto}
 .pills{display:flex;gap:6px;order:3;width:100%}
@@ -251,6 +252,7 @@ textarea:disabled{opacity:.55}
   </header>
   <main id="main"></main>
 </div>
+<button class="upill" id="upPill" hidden>Update ready. Tap to refresh</button>
 <div class="fx" id="fx" aria-hidden="true"></div>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="mvTitle">
   <div class="card">
@@ -262,6 +264,7 @@ textarea:disabled{opacity:.55}
     <div id="mvMission"></div>
     <div class="set"><h3>Comeback timer</h3><div class="tm" id="tmSet"></div></div>
     <div id="mvList"></div>
+    <div class="set"><h3>App update</h3><p id="upMsg">The game checks for updates each time you open it.</p><button class="ghost" id="upBtn">Check for update</button></div>
     <button class="go" id="newSetBtn">Start a fresh set of 10</button>
   </div>
 </div>
@@ -405,7 +408,7 @@ function newSet(tech){
  stopAll();scr='club';setHdr();
  const pool=shuf(S.map((_,i)=>i).filter(i=>!tech||S[i][0]===tech));
  st={tech:tech||null,q:pool.slice(0,10),i:0,score:0,streak:0,top:0,phase:'write',mine:'',self:null,pick:null,ord:shuf([0,1,2,3]),log:[]};
- shown=0;closeSheet();renderRound();$('main').scrollTop=0;
+ shown=0;closeSheet();renderRound();window.scrollTo(0,0);
 }
 
 function renderRound(){
@@ -492,7 +495,7 @@ function next(){
   if(!st.tech){P.sets++;P.best50=Math.max(P.best50,st.score)}
   st.missionTech=worstTech();save();
  }
- $('main').scrollTop=0;renderRound();
+ window.scrollTo(0,0);renderRound();
 }
 function worstTech(){
  const c={};st.log.forEach(l=>{const k=S[l.s][0];c[k]=(c[k]||0)+(l.k===0?0:1)+(l.r===2?1:0)});
@@ -545,7 +548,7 @@ function stopAll(){stopTimer();if(clk)cancelAnimationFrame(clk);clk=null;gto.for
 function setHdr(){document.body.dataset.scr=scr;$('hdrBtn').textContent=scr==='home'?'Moves':'Lineup';if(scr!=='club'||!st)$('pills').innerHTML=''}
 function setPills(h){$('pills').innerHTML=h}
 function go(s){stopAll();closeSheet();scr=s;setHdr();
- ({home:renderHome,club:()=>newSet(),chain:()=>startChain(),split:startSplit,compl:startCompl,box:startBox,role:startRole,dbl:startDouble,room:startRoom})[s]();$('main').scrollTop=0}
+ ({home:renderHome,club:()=>newSet(),chain:()=>startChain(),split:startSplit,compl:startCompl,box:startBox,role:startRole,dbl:startDouble,room:startRoom})[s]();window.scrollTo(0,0)}
 function runClock(D,onEnd){
  const end=performance.now()+D;
  const f=t=>{const left=Math.max(0,end-t),b=$('clkBar'),n=$('clkN');
@@ -674,7 +677,7 @@ const SP=[
 const norm=x=>x.toLowerCase().replace(/[^a-z]/g,'');
 function startSplit(){g={q:shuf(SP.map((_,i)=>i)).slice(0,3),i:0,score:0,log:[]};splitRound()}
 function splitPills(b){setPills(`<span class="pill">${g.i+1}/3</span><span class="pill ${b?'bump':''}">Score <b>${g.score}</b></span>`)}
-function splitRound(){Object.assign(g,{step:0,found:[],miss:0,as:['','',''],br:null,reply:'',rate:null});splitDraw(true);$('main').scrollTop=0}
+function splitRound(){Object.assign(g,{step:0,found:[],miss:0,as:['','',''],br:null,reply:'',rate:null});splitDraw(true);window.scrollTo(0,0)}
 function splitTree(){
  const d=SP[g.q[g.i]];
  return `<div class="tree"><div class="troot">${esc(d.s)}</div><div class="tcols">${d.w.map((w,n)=>`<div class="tcol ${g.br===n?'on':''}" style="--i:${n}"><span class="ttop">${esc(w[0].toUpperCase()+w.slice(1))}</span><span class="tleaf" id="leaf${n}">${esc(g.as[n])||'...'}</span></div>`).join('')}</div></div>`;
@@ -760,7 +763,7 @@ function complPick(k){
 }
 function complNext(){
  g.i++;g.pick=null;g.ord=shuf([0,1,2]);
- if(g.i<8){complRound(false);$('main').scrollTop=0;return}
+ if(g.i<8){complRound(false);window.scrollTo(0,0);return}
  P.g.compl=Math.max(P.g.compl||0,g.score);save();
  result({score:g.score,max:16,rank:g.score>=14?'Genuinely charming':g.score>=10?'Good eye':g.score>=6?'Getting specific':'Stuck on the obvious',sub:`Best: ${P.g.compl}/16`,
   extra:`<section class="panel"><p>Compliment what people choose or work on, and skip the thing everyone already mentions. Save compliments for when you mean them: given all the time, they mean less.</p></section>`,
@@ -799,7 +802,7 @@ function boxBelow(){
 function boxPick(k){if(g.pick!==null)return;g.pick=k;g.score+=2-k;g.log.push(k);setPills(`<span class="pill">${g.i+1}/8</span><span class="pill ${k<2?'bump':''}">Score <b>${g.score}</b></span>`);burst(['chuckle','cricket','cricket'][k]);boxBelow();seeFb()}
 function boxNext(){
  g.i++;g.pick=null;g.ord=shuf([0,1,2]);
- if(g.i<8){boxRound(false);$('main').scrollTop=0;return}
+ if(g.i<8){boxRound(false);window.scrollTo(0,0);return}
  P.g.box=Math.max(P.g.box||0,g.score);save();
  result({score:g.score,max:16,rank:g.score>=14?'Zero pressure':g.score>=10?'Easy to talk to':g.score>=6?'Loosening up':'Still interrogating',sub:`Best: ${P.g.box}/16`,
   extra:`<section class="panel"><p>Never speak in absolutes. Bounded questions feel safe, so people answer more freely. When you're asked an absolute one, answer a smaller version of it.</p></section>`,
@@ -835,7 +838,7 @@ function roleNext(){
  g.pick=null;g.ord=shuf([0,1,2]);
  if(g.step<2){g.step++;roleBelow();$('stage').scrollIntoView({behavior:RM.matches?'auto':'smooth'});return}
  g.log.push(g.picks);g.picks=[];g.step=0;g.i++;
- if(g.i<4){roleRound(false);$('main').scrollTop=0;return}
+ if(g.i<4){roleRound(false);window.scrollTo(0,0);return}
  P.g.role=Math.max(P.g.role||0,g.score);save();
  result({score:g.score,max:24,rank:g.score>=21?'Casting director':g.score>=15?'Good scene partner':g.score>=9?'Learning the steps':'Stage fright',sub:`Best: ${P.g.role}/24`,
   extra:`<section class="panel"><p>Judgment, label, role. Say something good about them, turn it into a character, then ask a question that invites them to play it.</p></section>`,
@@ -869,7 +872,7 @@ function dblNext(){
  g.pick=null;g.ord=shuf([0,1,2]);
  if(g.step===0){g.step=1;dblBelow();$('stage').scrollIntoView({behavior:RM.matches?'auto':'smooth'});return}
  g.step=0;g.first=null;g.i++;
- if(g.i<5){dblRound(false);$('main').scrollTop=0;return}
+ if(g.i<5){dblRound(false);window.scrollTo(0,0);return}
  P.g.dbl=Math.max(P.g.dbl||0,g.score);save();
  result({score:g.score,max:20,rank:g.score>=18?'Leaves them wanting more':g.score>=13?'Good pacing':g.score>=8?'Finding the balance':'Too much or too little',sub:`Best: ${P.g.dbl}/20`,
   extra:`<section class="panel"><p>Double answers: a short, playful layman's answer first. Save the expert answer for when they show they're interested, then pass the conversation back.</p></section>`,
@@ -908,14 +911,27 @@ function roomCheck(){
 }
 function roomNext(){
  g.i++;g.sel=[0,0,0,0];g.checked=false;
- if(g.i<6){roomRound(false);$('main').scrollTop=0;return}
+ if(g.i<6){roomRound(false);window.scrollTo(0,0);return}
  P.g.room=Math.max(P.g.room||0,g.score);save();
  result({score:g.score,max:24,rank:g.score>=22?'Reads any room':g.score>=17?'Good radar':g.score>=11?'Tuning in':'Wrong room, again',sub:`Best: ${P.g.room}/24`,
   extra:`<section class="panel"><p>The same line can be a gift or an insult, depending on who hears it. The closer you are, the cheekier you can be. When in doubt, joke about the situation or yourself.</p></section>`,
   rows:g.q.map((i,n)=>`<li style="--i:${n}"><div class="l1"><span>${esc(RR[i][1])}</span><b style="color:${g.log[n]===4?'var(--gold)':'var(--soft)'}">${g.log[n]}/4</b></div><div class="l2">Works with: ${ROOMS.filter((_,k)=>RR[i][2][k]).join(', ').toLowerCase()}</div></li>`).join('')});
 }
 
-if(window.visualViewport){const vv=()=>document.documentElement.style.setProperty('--vh',visualViewport.height+'px');visualViewport.addEventListener('resize',vv);vv()}
+const VER='2026-12-10a';
+let upAt=0;
+async function checkUp(manual){
+ const m=$('upMsg');if(manual&&m)m.textContent='Checking...';
+ try{const r=await fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'});const t=await r.text();const v=(t.match(/const VER='([^']+)'/)||[])[1];
+  if(v&&v!==VER){$('upPill').hidden=false;if(m)m.textContent='A new version is ready.';if(manual)doUp();return}
+  if(m)m.textContent=v?'You have the latest version.':'Could not check from here.';
+ }catch(e){if(m)m.textContent='Could not check. Are you online?'}
+}
+function doUp(){location.replace(location.pathname+'?u='+Date.now())}
+if(/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname)){
+ setTimeout(()=>checkUp(false),1500);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-upAt>60000){upAt=Date.now();checkUp(false)}});
+}
 document.addEventListener('input',e=>{const n=e.target.dataset&&e.target.dataset.leaf;if(n!==undefined&&$('leaf'+n))$('leaf'+n).textContent=e.target.value.trim()||'...'});
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
@@ -962,6 +978,8 @@ document.addEventListener('click',e=>{
   case 'brHint':$('brH').hidden=false;b.hidden=true;break;
   case 'closeBtn':closeSheet();break;
   case 'newSetBtn':newSet();break;
+  case 'upBtn':checkUp(true);break;
+  case 'upPill':doUp();break;
   case 'acceptBtn':P.mission={tech:b.dataset.t,date:today(),done:false};save();b.disabled=true;b.textContent='Mission accepted. Tick it off in Moves';break;
   case 'doneBtn':P.mission.done=true;P.missions++;save();confetti($('fx'));if(scr==='home')renderHome();else openSheet();break;
  }
