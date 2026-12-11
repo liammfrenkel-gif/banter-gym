@@ -1302,7 +1302,7 @@ const TG={
    {"who":"Coworker","ctx":"Earlier, they said their desk plant is the only thing they've ever kept alive.","line":"I'm off for a week starting tomorrow.","kw":["plant","water","alive","desk"],"ex":["Who's watering the plant? That's a lot of pressure.","A whole week? Has the plant been told?"]},
    {"who":"Your date","ctx":"Earlier, they said they always order the spiciest thing and regret it.","line":"I think I'll get the curry.","kw":["spic","regret","hot","mild","water"],"ex":["The spicy one? Should I order you a backup glass of water?","Bold. Are we at the regret stage yet, or does that come later?"]},
    {"who":"Close friend","ctx":"Earlier, they said they've started the same book four times.","line":"I need something for the flight.","kw":["book","chapter","page","read","fifth","start"],"ex":["Bring the book. Fifth time could be the one.","Perfect chance to finally meet chapter two."]},
-   {"who":"Sibling","ctx":"Earlier, they bragged about beating you at mini golf ten years ago.","line":"Want to go bowling Saturday?","kw":["golf","mini","ten years","champion","rematch","title"],"ex":["Sure. Unless the mini golf champion is too famous now.","Yes, but we are not counting it toward the mini golf record."]},
+   {"who":"Sibling","ctx":"Earlier, they said they get lost even with the GPS on.","line":"I'll drive us to the lake on Saturday.","kw":["gps","lost","map","direction","scenic","detour","turn"],"ex":["Great. Should I pack snacks for the scenic route?","Perfect. I'll tell everyone we'll be there by Sunday."]},
    {"who":"Neighbor","ctx":"Earlier, they said their dog barks at the mail carrier every single day.","line":"I'm expecting a package this afternoon.","kw":["dog","bark","mail","alarm","announce"],"ex":["Good news: your dog will let the whole street know when it arrives.","No tracking needed. The dog will announce it."]},
    {"who":"Stranger","ctx":"Earlier at the party, they said they only came for the snacks.","line":"I think I'm going to head out.","kw":["snack","chip","food","dip","came for"],"ex":["Already? Did the snacks run out?","Fair. You did what you came to do. How were the snacks?"]}
   ]},
@@ -1433,7 +1433,7 @@ function wCoach(host,o){
   next:(k,m,tk)=>{g.tries=1;g.pre='';g.tk=(g.tk||0)+tk;(g.lines=g.lines||[]).push([m,k]);o.next(Math.min(k,2),m)}}));
 }
 
-const VER='2026-12-13b';
+const VER='2026-12-13c';
 if('serviceWorker' in navigator&&/github\.io$|^localhost$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* keep the box you're typing in clear of the keyboard and its floating bar */
 function kbClear(el){const vv=window.visualViewport;if(!vv||!el.isConnected||document.activeElement!==el)return;
