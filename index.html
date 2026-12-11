@@ -732,7 +732,7 @@ function result(o){
 }
 
 /* Word Chain */
-const WORDS=['coffee','Mondays','the gym','cats','pizza','rain','weddings','airports','phones','socks','the dentist','karaoke','traffic','birthdays','camping','pineapple','elevators','dogs','sleep','homework','the beach','taxes','robots','ice cream','wifi','grandma','sushi','the bus','pianos','snow','holidays','laundry','emails','dancing','the moon','cheese','bicycles','selfies','horror movies','breakfast'];
+const WORDS=['coffee','Mondays','the gym','cats','pizza','rain','weddings','airports','phones','socks','the dentist','karaoke','traffic','birthdays','camping','pineapple','elevators','dogs','sleep','homework','the beach','taxes','robots','ice cream','wifi','grandma','sushi','the bus','pianos','snow','holidays','laundry','emails','dancing','the moon','cheese','bicycles','selfies','horror movies','breakfast','pancakes','mornings','the mall','squirrels','tacos','thunder','road trips','the library','umbrellas','naps','the grocery store','board games','alarm clocks','sunglasses','popcorn','the zoo','haircuts','mittens','elevator music','the DMV','picnics','roommates','leftovers','parades','hammocks','jury duty','spaghetti','fireworks','the couch','vending machines'];
 const CRANK=a=>a<3?'Lightning brain':a<6?'Quick thinker':a<10?'Steady flow':'Scenic route';
 const fmt=s=>{s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 P.chains=P.chains||[];
@@ -830,7 +830,19 @@ const SP=[
  {s:'My sister got a puppy over Christmas.',w:['sister','puppy','christmas'],ex:['Sister: "Is she the responsible one, or is this chaos?"','Puppy: "How many shoes has it eaten so far?"','Christmas: "A puppy for Christmas. Santa went all out."']},
  {s:'I started cycling to the office in January.',w:['cycling','office','january'],ex:['Cycling: "Lycra, or are you keeping it dignified?"','Office: "Do they at least have showers?"','January: "You picked the coldest month to start. Respect."']},
  {s:'We watched a documentary about octopuses on Sunday.',w:['documentary','octopuses','sunday'],ex:['Documentary: "Are you a documentary person, or did it just autoplay?"','Octopuses: "Aren\'t they the ones that escape from tanks?"','Sunday: "Sounds like a perfect Sunday, honestly."']},
- {s:'My roommate burned the pasta again last night.',w:['roommate','pasta','night'],ex:['Roommate: "Is this the roommate you keep telling me about?"','Pasta: "How do you even burn pasta? There\'s water."','Night: "So what did dinner end up being?"']}
+ {s:'My roommate burned the pasta again last night.',w:['roommate','pasta','night'],ex:['Roommate: "Is this the roommate you keep telling me about?"','Pasta: "How do you even burn pasta? There\'s water."','Night: "So what did dinner end up being?"']},
+ {"s":"My neighbor adopted two chickens during the summer.","w":["neighbor","chickens","summer"],"ex":["Neighbor: \"Do you get free eggs, or just the noise?\"","Chickens: \"Do the chickens have names yet?\"","Summer: \"So that was the big summer project?\""]},
+ {"s":"I took my nephew to the aquarium on Saturday.","w":["nephew","aquarium","saturday"],"ex":["Nephew: \"How old is he? Old enough to tap on the glass?\"","Aquarium: \"Did you make it to the jellyfish? I could watch those for an hour.\"","Saturday: \"Brave, going on a Saturday. Was it packed?\""]},
+ {"s":"We drove to Vermont to see the leaves in October.","w":["vermont","leaves","october"],"ex":["Vermont: \"Did you come back with a trunk full of maple syrup?\"","Leaves: \"Were they as good as the photos, or did you miss the peak?\"","October: \"October is the best month. I will not be taking questions.\""]},
+ {"s":"My boss brought donuts to the meeting this morning.","w":["boss","donuts","meeting"],"ex":["Boss: \"What does your boss want? Nobody brings donuts for free.\"","Donuts: \"Did you get a good one, or was it down to the plain ones?\"","Meeting: \"A meeting with donuts. That is the only kind I would go to.\""]},
+ {"s":"I found my old guitar in the attic yesterday.","w":["guitar","attic","yesterday"],"ex":["Guitar: \"Can you still play anything, or just the first four chords?\"","Attic: \"What else is up in that attic? Any treasure?\"","Yesterday: \"And have you put it down since yesterday?\""]},
+ {"s":"My cousin ran a marathon in Boston in April.","w":["cousin","marathon","boston"],"ex":["Cousin: \"Is this the cousin who makes the rest of the family look lazy?\"","Marathon: \"Did you cheer, or just hold a sign and eat a bagel?\"","Boston: \"Did you get a decent lobster roll while you were there?\""]},
+ {"s":"We painted the kitchen yellow over the weekend.","w":["kitchen","yellow","weekend"],"ex":["Kitchen: \"Does it make the cooking any better?\"","Yellow: \"Sunny yellow or mustard yellow? It matters.\"","Weekend: \"A whole weekend of painting. Are you two still speaking?\""]},
+ {"s":"I learned to make sushi at a class downtown.","w":["sushi","class","downtown"],"ex":["Sushi: \"Do your rolls hold together, or is it more of a sushi salad?\"","Class: \"Was it the kind of class where you get to eat everything after?\"","Downtown: \"Where do you even park downtown?\""]},
+ {"s":"My dad got a drone for Christmas.","w":["dad","drone","christmas"],"ex":["Dad: \"Is your dad a careful pilot or a danger to the neighborhood?\"","Drone: \"Has the drone met a tree yet?\"","Christmas: \"Who gave him that? Do they know what they started?\""]},
+ {"s":"I locked my keys in the car at the gym.","w":["keys","car","gym"],"ex":["Keys: \"Are you a spare-key person now?\"","Car: \"How did you get back in? Coat hanger?\"","Gym: \"So you got a second workout out of it.\""]},
+ {"s":"Our team won the trivia night at the bar.","w":["team","trivia","bar"],"ex":["Team: \"What is your team name? That is the important part.\"","Trivia: \"Which category were you the hero of?\"","Bar: \"What do you win at a bar? Glory, or free fries?\""]},
+ {"s":"My daughter lost her first tooth at school today.","w":["daughter","tooth","school"],"ex":["Daughter: \"Was she proud or a little freaked out?\"","Tooth: \"What is the tooth fairy paying these days?\"","School: \"At school? Did the whole class get to see it?\""]}
 ];
 const norm=x=>x.toLowerCase().replace(/[^a-z]/g,'');
 function startSplit(){g={q:pickQ('split',SP.length,3),i:0,score:0,log:[]};splitRound()}
@@ -907,7 +919,19 @@ const CU=[
  ['Sibling','They taught themselves to cut their own hair, and it looks good.','You did that yourself? The back is the hard part and it\'s really even.','Your hair looks good. It really suits you like that.','You did that yourself? It\'s good, for a home job.','A specific detail shows you really looked. "Brave" suggests it could have gone wrong.'],
  ['Neighbor','Their front yard is full of flowers they grew from seed.','Your yard makes this whole street better. Did you grow all of that from seed?','Beautiful flowers. The colors are really pretty together.','Your yard\'s great. I wish I had the time for all that.','Tell them the effect their work has on you. "Free time" turns effort into idleness.'],
  ['Coworker','A quiet colleague asked one question in the meeting that changed the plan.','That question you asked changed the whole plan. I\'m glad you said it.','Good meeting today. I think we got a lot done.','Great question. You should do that more, you\'re too quiet.','Point at the moment it mattered. "Speak up more" is advice dressed as praise.'],
- ['Close friend','They\'ve been learning Spanish for a year and just ordered for the table in Spanish.','You ordered all of that without blinking. A year ago you were on "hola".','Your Spanish is so good. You sounded really natural.','That was great. You almost sounded local, apart from the accent.','Showing them how far they\'ve come is the compliment. The accent comment takes it straight back.']
+ ['Close friend','They\'ve been learning Spanish for a year and just ordered for the table in Spanish.','You ordered all of that without blinking. A year ago you were on "hola".','Your Spanish is so good. You sounded really natural.','That was great. You almost sounded local, apart from the accent.','Showing them how far they\'ve come is the compliment. The accent comment takes it straight back.'],
+ ["Coworker","They sent a meeting summary that turned an hour of rambling into five clear bullet points.","That summary was so clear. You made an hour make sense in five lines.","","","You named exactly what they did and what it achieved."],
+ ["Neighbor","They shoveled the shared walkway before anyone else was up.","You cleared the whole walkway before breakfast. That was really thoughtful.","","","It praises the effort and the thought behind it."],
+ ["Close friend","They remembered your interview and texted you good luck that morning.","You remembered the exact day. That meant a lot.","","","It is specific about what they did and says how it landed with you."],
+ ["Your date","They picked a board-game cafe and already knew which game you would like.","You picked the perfect game. How did you know?","","","You complimented a choice they made for you, and the question keeps it going."],
+ ["Stranger","On the train, someone is knitting a detailed sweater without looking down.","That pattern is impressive, and you are not even looking.","","","A skill they built, noticed out loud, with nothing personal about their looks."],
+ ["Sibling","They put together a photo album for your parents' anniversary.","You found photos I forgot existed. Mom and Dad are going to love it.","","","It is specific about the work they put in and who it is for."],
+ ["Coworker","A new hire asked for feedback and then used it in the next draft.","You took every note, and the second draft is so much stronger.","","","You praised what they did with the feedback, which is the hard part."],
+ ["Close friend","They taught their kid to ride a bike over one patient weekend.","You stayed so patient all weekend. That is why it worked.","","","You credited the quality behind the result."],
+ ["Neighbor","Their holiday lights are neatly lined up along the whole roof.","Those lights are so straight. That took a steady hand and a tall ladder.","","","It notices the care, not just that the lights exist."],
+ ["Your date","They are wearing a watch that was their grandfather's, and they told you its story.","I like that you wear it every day. It suits you.","","","You complimented a meaningful choice, not just the object."],
+ ["Stranger","A food truck cook is handling a huge line and still getting every order right.","You have not missed one order in this whole line. That is a skill.","","","Specific, about their work, and easy to accept from a stranger."],
+ ["Sibling","They gave a toast at a family dinner that made everyone laugh and tear up.","That toast was perfect. You said what everyone was thinking.","","","You named what made it good instead of just saying \"nice job.\""]
 ];
 const CTAG=['Lands +2','Still nice +1','Misses'];
 function startCompl(){g={mine:null,re:complBelow,q:pickQ('compl',CU.length,5,null,i=>tr(CU[i][0])),i:0,score:0,pick:null,ord:shuf([0,1,2]),log:[]};complRound(true)}
@@ -963,7 +987,17 @@ const BX=[
  ['ans','Coworker','They ask: "What\'s your favorite restaurant?"','Favorite is tough, but the place I keep going back to is a noodle bar by the station.','It honestly depends on the night and who I\'m with at the time.','I mostly just cook at home these days, to be honest.','"The one I keep going back to" is an honest, smaller answer that still gives them something.'],
  ['ans','Your date','They ask: "What\'s the best trip you\'ve ever taken?"','Hard to crown one, but the one I still talk about is a rainy week in Scotland.','I\'ve been lucky. There have been a lot of good ones over the years.','I don\'t really travel that much, if I\'m honest.','Swap "best ever" for "the one I still talk about" and the answer comes easily.'],
  ['ans','Stranger','They ask: "What kind of music are you into?"','All sorts, but this week it\'s been a lot of old soul.','A real mix. My playlists make no sense at all.','Just whatever comes on. I don\'t pay much attention.','"A bit of everything" is true and gives them nothing. One example gives them a thread.'],
- ['ans','Close friend','They ask: "What do you want for your birthday?"','No big list, but I\'d love a real lunch somewhere with you.','Oh, you know me, I\'m happy with whatever you choose.','Honestly, I\'d rather just skip it this year.','A small, concrete answer is easier for them to act on than "anything".']
+ ['ans','Close friend','They ask: "What do you want for your birthday?"','No big list, but I\'d love a real lunch somewhere with you.','Oh, you know me, I\'m happy with whatever you choose.','Honestly, I\'d rather just skip it this year.','A small, concrete answer is easier for them to act on than "anything".'],
+ ["ask","Coworker","You want to ask about their lunch spots.","Found any good lunch places around here lately?","","","\"Lately\" and \"around here\" make it easy to answer."],
+ ["ask","Stranger","At a party, you want to ask how they know the host.","How do you know Sam?","","","A small, concrete question beats \"tell me about yourself.\""],
+ ["ask","Your date","You want to ask about podcasts.","Listening to anything good this week?","","","One week is a small box, so an answer comes fast."],
+ ["ask","Neighbor","You want to ask about the neighborhood.","Is there a coffee place nearby you actually like?","","","Narrow and practical. Nobody freezes on that."],
+ ["ask","Close friend","You want to ask about their new hobby.","What was the last thing you made in that class?","","","Asking about the most recent one is easier than asking for the best."],
+ ["ans","Stranger","They ask: \"What's your favorite book ever?\"","Ever is hard. The last one I couldn't put down was a mystery set in Maine. You?","","","You answered a smaller version and passed it back."],
+ ["ans","Coworker","They ask: \"What's the best concert you've ever been to?\"","Tough call. The most fun recent one was a tiny show in a bar last spring.","","","Recent and specific beats a long pause while you rank your whole life."],
+ ["ans","Your date","They ask: \"What's your favorite city in the world?\"","In the world is a lot. Right now I miss San Diego the most. What about you?","","","\"Right now\" turns an absolute into something you can answer."],
+ ["ans","Neighbor","They ask: \"What's the best show on TV?\"","No idea about the best, but I just finished a baking show I loved.","","","You skipped the ranking and gave them something real to ask about."],
+ ["ans","Sibling","They ask: \"What's the best gift you ever got?\"","Hard to pick. The bike when I was ten is still up there.","","","One quick example keeps it moving."]
 ];
 const BTAG={ask:['Easy to answer +2','Goes nowhere +1','Too much pressure'],ans:['Keeps it moving +2','Stalls +1','Dead end']};
 function startBox(){g={mine:null,re:boxBelow,q:pickQ('box',BX.length,5,null,i=>tr(BX[i][1])),i:0,score:0,pick:null,ord:shuf([0,1,2]),log:[]};boxRound(true)}
@@ -1103,7 +1137,16 @@ const RR=[
  ['They show you a photo of their new baby.','Finally, someone in your family with good hair.',[1,0,0,0],'A joke about someone\'s family needs real closeness. Otherwise stick to how cute the baby is.'],
  ['You spill coffee down your own shirt.','And that\'s my outfit improved. You\'re welcome, everyone.',[1,1,1,1],'You are the only target, so nobody can be hurt by it.'],
  ['They say they\'re on a diet.','I\'ll eat your fries, then. It\'s what a friend would do.',[1,0,0,0],'Bodies and diets are sensitive. Only a close friend can be sure you\'re on their side.'],
- ['They give a great presentation.','Okay, who are you, and what have you done with our usual chaos?',[1,0,0,0],'"Usual chaos" is a put-down unless they know you adore them. With anyone else, just say it was good.']
+ ['They give a great presentation.','Okay, who are you, and what have you done with our usual chaos?',[1,0,0,0],'"Usual chaos" is a put-down unless they know you adore them. With anyone else, just say it was good.'],
+ ["They hold the door for you.","Thank you. Chivalry lives.",[1,1,1,1],"Warm, and aimed at a kind thing they did. Safe anywhere."],
+ ["They show you their new haircut.","Brave. Did you lose a fight with the scissors?",[1,0,0,0],"Teasing looks only works with someone who knows you are on their side."],
+ ["They are five minutes late.","No rush. I used the time to become a new person.",[1,1,1,1],"The joke is on you and the wait, not on them."],
+ ["They mention they are on a diet.","So should I hide the cookies, or eat them in front of you?",[1,0,0,0],"Food and bodies are sensitive. Only a close friend can hear this as playful."],
+ ["You both reach for the same door handle.","After you. I insist. This could take all day.",[1,1,1,1],"It jokes about the moment itself, so nobody is the target."],
+ ["They tell you they got a promotion.","Finally, someone noticed you do all the work around here.",[1,1,0,0],"It flatters them, but it only makes sense to people who know their work."],
+ ["The elevator is packed.","Cozy. I feel like we all know each other now.",[1,1,1,1],"It is about the shared situation, so anyone can smile at it."],
+ ["They say they are terrible at math.","That explains how you split the check last time.",[1,0,0,0],"It pokes at a flaw. That takes history and trust."],
+ ["They ask what you are looking for.","Mostly the bread basket. After that, we will see.",[0,0,1,0],"A playful dodge that fits a date and makes no sense anywhere else."]
 ];
 const ROOMS=['Close friend','Coworker','Your date','Stranger'];
 function startRoom(){g={rw:null,q:pickQ('room',RR.length,5),i:0,sel:[0,0,0,0],checked:false,score:0,log:[]};roomRound(true)}
@@ -1228,7 +1271,13 @@ const TG={
    {who:'Your date',ctx:'The waiter brings a huge dessert.',line:'I think this cake has its own zip code.',ex:['It does, and I\'m about to move in.','Yes, and we\'ll need planning permission for the second spoon.']},
    {who:'Stranger',ctx:'Waiting for a delayed train.',line:'I\'m starting to think the train is a myth.',ex:['It is, and that schedule is just folklore.','Yes, and our grandchildren will tell stories about the 8:15.']},
    {who:'Sibling',ctx:'Your mom has sent a blurry photo to the family chat.',line:'Mom has discovered the camera again.',ex:['She has, and that\'s either the dog or the couch.','Yes, and by Friday we\'ll have forty photos of her thumb.']},
-   {who:'Neighbor',ctx:'Trash day.',line:'I swear the garbage truck comes earlier every week.',ex:['It does, and soon it\'ll be coming the night before.','Yes, and I think the driver enjoys watching us run.']}
+   {who:'Neighbor',ctx:'Trash day.',line:'I swear the garbage truck comes earlier every week.',ex:['It does, and soon it\'ll be coming the night before.','Yes, and I think the driver enjoys watching us run.']},
+   {"who":"Neighbor","ctx":"A squirrel is raiding the bird feeder.","line":"That squirrel thinks he owns the yard.","ex":["He does, and I think he's about to start charging us rent.","Yes, and he's been holding meetings on your fence."]},
+   {"who":"Coworker","ctx":"The meeting is running long.","line":"I think we live in this conference room now.","ex":["We do, and I call the chair by the window.","Yes, and we should probably start getting mail here."]},
+   {"who":"Your date","ctx":"The waiter brings a huge plate of nachos.","line":"This is less a plate and more a mountain.","ex":["It is, and I think we need a guide to reach the top.","Yes, and I'm planting a flag in the guacamole."]},
+   {"who":"Close friend","ctx":"You're both stuck in a long line at the DMV.","line":"I think my number expires before they call it.","ex":["It will, and they'll make us take a new one for the new line.","Yes, and by then we'll qualify for the senior discount."]},
+   {"who":"Sibling","ctx":"Your dad is telling the same story again.","line":"Here comes the fishing story.","ex":["Yes, and the fish has grown another foot since Thanksgiving.","It is, and this time I think the fish wins."]},
+   {"who":"Stranger","ctx":"You're both waiting for a very slow elevator.","line":"I think it's taking the scenic route.","ex":["It is, and it stopped for a coffee on three.","Yes, and I hear the view from the basement is lovely."]}
   ]},
  cb:{name:'Callback',key:'cb',m:'call',label:'Bring the earlier thing back',
   checks:[['Brought it back',(r,x)=>kwRe(x.kw).test(r)],['Built on it',r=>words(r)>=5]],
@@ -1248,8 +1297,14 @@ const TG={
    {who:'Your date',ctx:'Earlier, they said they\'re fiercely competitive at bowling.',line:'Should we split the check?',kw:['bowl','compet','lane','strike'],ex:['Or we bowl for it. I hear you take that seriously.','Sure, unless you\'d rather settle it at the bowling lane.']},
    {who:'Close friend',ctx:'Earlier, they said they fell asleep in the movies last week.',line:'Want to come to a three-hour play on Friday?',kw:['sleep','asleep','cinema','movie','theater','nap','snor','pillow','awake'],ex:['Three hours? After the movie theater nap, should I bring you a pillow?','I\'m in. I\'ll nudge you if you start snoring like at the movies.']},
    {who:'Stranger',ctx:'Earlier at the party, they said they only came for the free food.',line:'I think I\'m going to head off soon.',kw:['food','free','buffet','eat','snack','plate'],ex:['Already? There\'s still free food left.','Fair enough. You\'ve done what you came for: the buffet.']},
-   {who:'Sibling',ctx:'Earlier, they insisted they never get sunburnt.',line:'Pass me the sun cream, would you?',kw:['burn','sun','lobster','red'],ex:['For you? I thought you never burn.','Of course. Though apparently you don\'t need it.']},
-   {who:'Neighbor',ctx:'Earlier, they said their tomatoes won a prize at the village show.',line:'I can\'t get anything to grow in my garden.',kw:['tomato','prize','show','winner','champion','award'],ex:['I should take lessons from the prize-winning tomato grower.','Any tips from the tomato champion?']}
+   {who:'Sibling',ctx:'Earlier, they insisted they never get sunburnt.',line:'Pass me the sunscreen, would you?',kw:['burn','sun','lobster','red'],ex:['For you? I thought you never burn.','Of course. Though apparently you don\'t need it.']},
+   {who:'Neighbor',ctx:'Earlier, they said their tomatoes won a prize at the village show.',line:'I can\'t get anything to grow in my garden.',kw:['tomato','prize','show','winner','champion','award'],ex:['I should take lessons from the prize-winning tomato grower.','Any tips from the tomato champion?']},
+   {"who":"Coworker","ctx":"Earlier, they said their desk plant is the only thing they've ever kept alive.","line":"I'm off for a week starting tomorrow.","kw":["plant","water","alive","desk"],"ex":["Who's watering the plant? That's a lot of pressure.","A whole week? Has the plant been told?"]},
+   {"who":"Your date","ctx":"Earlier, they said they always order the spiciest thing and regret it.","line":"I think I'll get the curry.","kw":["spic","regret","hot","mild","water"],"ex":["The spicy one? Should I order you a backup glass of water?","Bold. Are we at the regret stage yet, or does that come later?"]},
+   {"who":"Close friend","ctx":"Earlier, they said they've started the same book four times.","line":"I need something for the flight.","kw":["book","chapter","page","read","fifth","start"],"ex":["Bring the book. Fifth time could be the one.","Perfect chance to finally meet chapter two."]},
+   {"who":"Sibling","ctx":"Earlier, they bragged about beating you at mini golf ten years ago.","line":"Want to go bowling Saturday?","kw":["golf","mini","ten years","champion","rematch","title"],"ex":["Sure. Unless the mini golf champion is too famous now.","Yes, but we are not counting it toward the mini golf record."]},
+   {"who":"Neighbor","ctx":"Earlier, they said their dog barks at the mail carrier every single day.","line":"I'm expecting a package this afternoon.","kw":["dog","bark","mail","alarm","announce"],"ex":["Good news: your dog will let the whole street know when it arrives.","No tracking needed. The dog will announce it."]},
+   {"who":"Stranger","ctx":"Earlier at the party, they said they only came for the snacks.","line":"I think I'm going to head out.","kw":["snack","chip","food","dip","came for"],"ex":["Already? Did the snacks run out?","Fair. You did what you came to do. How were the snacks?"]}
   ]},
  fu:{name:'Follow-Up',key:'fu',m:'fu',label:'Ask a follow-up question',
   checks:[['Asked a question',r=>/\?/.test(r)],['Kept the spotlight on them',r=>!/^\s*((oh|ah|wow|ha|nice|cool)[,!. ]*)?(i\b|me\b|my\b|mine\b|same\b)/i.test(r)]],
@@ -1270,7 +1325,13 @@ const TG={
    {who:'Your date',line:'I have three older sisters.',kw:[],ex:['What was it like being the youngest?','Which one are you most like?']},
    {who:'Close friend',line:'I finally booked the trip to Japan.',kw:[],ex:['What are you most excited to see?','How long are you going for?']},
    {who:'Neighbor',line:'We\'re redoing the whole kitchen.',kw:[],ex:['What\'s the plan for it?','How long will you be without a stove?']},
-   {who:'Sibling',line:'I\'ve started volunteering at the animal shelter.',kw:[],ex:['What do they have you doing?','Any animal you\'re tempted to take home?']}
+   {who:'Sibling',line:'I\'ve started volunteering at the animal shelter.',kw:[],ex:['What do they have you doing?','Any animal you\'re tempted to take home?']},
+   {"who":"Neighbor","line":"We just got back from a week at the lake.","kw":["lake","week","swim","boat","fish","cabin","it","trip"],"ex":["What did you do all week at the lake? Boat, or just the dock?","Is that a place you go every year?"]},
+   {"who":"Coworker","line":"I'm training for a triathlon.","kw":["triathlon","train","swim","bike","run","race","it"],"ex":["Which part is the hardest for you so far?","When is the race?"]},
+   {"who":"Your date","line":"I grew up above my parents' restaurant.","kw":["restaurant","parents","grew","food","kitchen","cook","it"],"ex":["What kind of food did they make?","Did they put you to work in the kitchen?"]},
+   {"who":"Stranger","line":"I'm in town for a chess tournament.","kw":["chess","tournament","town","play","game","it"],"ex":["How long have you been playing?","How is the tournament going so far?"]},
+   {"who":"Close friend","line":"I signed up for an improv class.","kw":["improv","class","sign","scene","stage","it"],"ex":["What made you sign up?","What do they have you do in the first class?"]},
+   {"who":"Sibling","line":"I'm thinking about going back to school.","kw":["school","back","study","degree","class","program","it"],"ex":["What would you study?","What got you thinking about it?"]}
   ]}
 };
 function startT(id){const t=TG[id];g={t,q:pickQ(id,t.items.length,5,null,i=>tr(t.items[i].who)),i:0,score:0,phase:'write',mine:'',ck:[false,false],log:[]};tRound(true)}
@@ -1372,7 +1433,7 @@ function wCoach(host,o){
   next:(k,m,tk)=>{g.tries=1;g.pre='';g.tk=(g.tk||0)+tk;(g.lines=g.lines||[]).push([m,k]);o.next(Math.min(k,2),m)}}));
 }
 
-const VER='2026-12-13a';
+const VER='2026-12-13b';
 if('serviceWorker' in navigator&&/github\.io$|^localhost$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* keep the box you're typing in clear of the keyboard and its floating bar */
 function kbClear(el){const vv=window.visualViewport;if(!vv||!el.isConnected||document.activeElement!==el)return;
