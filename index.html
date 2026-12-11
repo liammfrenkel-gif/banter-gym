@@ -310,7 +310,7 @@ textarea:disabled{opacity:.55}
     <div id="mvMission" class="smov"></div>
     <div class="set sset"><h3>Comeback timer</h3><div class="tm" id="tmSet"></div></div>
     <div class="set sset"><h3>Two-second pause before you type</h3><div class="tm" id="psSet" style="grid-template-columns:1fr 1fr"></div></div>
-    <div class="set sset"><h3>Coach feedback</h3><p id="aiMsg" style="margin:0 0 10px;font-size:14px;color:var(--soft)"></p><label for="keyIn" style="display:block;font-size:14px;margin-bottom:6px">Anthropic API key</label><input class="keyin" id="keyIn" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Paste your key (starts with sk-ant-)"><div class="row"><button class="ghost" id="keySave">Save</button><button class="ghost" id="keyTest">Test</button><button class="ghost" id="keyDel">Remove</button></div><h3 style="margin-top:14px">Use the coach</h3><div class="tm" id="aiSet" style="grid-template-columns:1fr 1fr"></div></div>
+    <div class="set sset"><h3>Coach feedback</h3><p id="aiMsg" style="margin:0 0 10px;font-size:14px;color:var(--soft)"></p><label for="keyIn" style="display:block;font-size:14px;margin-bottom:6px">Anthropic API key</label><input class="keyin" id="keyIn" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Paste your key (starts with sk-ant-)"><div class="row"><button class="ghost" id="keySave">Save</button><button class="ghost" id="keyTest">Test</button><button class="ghost" id="keyDel">Remove</button></div><a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener" style="display:block;margin-top:12px;color:var(--gold);font-size:15px;min-height:44px;line-height:44px">Get a key from Anthropic</a><h3 style="margin-top:14px">Use the coach</h3><div class="tm" id="aiSet" style="grid-template-columns:1fr 1fr"></div></div>
     <div id="mvList" class="smov"></div>
     <div class="set sset"><h3>App update</h3><p id="upMsg">The game checks for updates each time you open it.</p><button class="ghost" id="upBtn">Check for update</button></div>
     <div class="set sset"><h3>Start over</h3><p style="margin:0 0 10px;font-size:14px;color:var(--soft)">Erases your Laughs, rank, streak, scores and check-ins on this phone.</p><button class="ghost" id="resetBtn">Reset all progress</button></div>
@@ -1290,7 +1290,7 @@ function wCoach(host,o){
   next:(k,m,tk)=>{g.tries=1;g.pre='';g.tk=(g.tk||0)+tk;(g.lines=g.lines||[]).push([m,k]);o.next(Math.min(k,2),m)}}));
 }
 
-const VER='2026-12-12d';
+const VER='2026-12-12e';
 if('serviceWorker' in navigator&&/github\.io$|^localhost$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* keep the box you're typing in clear of the keyboard and its floating bar */
 function kbClear(el){const vv=window.visualViewport;if(!vv||!el.isConnected||document.activeElement!==el)return;
