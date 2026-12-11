@@ -1271,7 +1271,7 @@ function coachDraw(){
  if(co.status==='load')body='<p class="coload" role="status">The coach is reading your line...</p>';
  else if(co.status==='ai'){const f=co.fb;body=`<div class="verdict ${['','v2','v2','v3'][f.k]}">${OWN[f.k]}</div><p style="margin-top:8px">${esc(f.tip)}</p>${f.line?`<h3 class="exh">What I'd have said</h3><p class="exl">${esc(f.line)}</p>`:''}`}
  else if(co.status==='stuck')body=`<h3 class="exh" style="margin-top:0">One that works</h3><p class="exl">${esc(co.model)}</p><p>${esc(co.why)}</p>`;
- else body=(co.note?`<p class="note" style="margin-bottom:8px">${co.note}</p>`:'')+(co.offBody?co.offBody():`<h3 class="exh" style="margin-top:0">Check your line</h3>${autoNotes(co.mine).map(a=>`<p>${a}</p>`).join('')}<div class="cks c3">${[co.q,'Fits this person','Kind, not cutting'].map((c,n)=>`<button class="ck" data-cok="${n}" aria-pressed="${co.ck[n]}"><b>${co.ck[n]?'Yes':'Not yet'}</b>${c}</button>`).join('')}</div><p class="note">Check what's true. Be honest, it's how you improve.</p><h3 class="exh">One that works</h3><p class="exl">${esc(co.model)}</p><p>${esc(co.why)}</p>`)
+ else body=`<p class="note" style="margin:0 0 10px">${co.note||(!P.key?'The coach is off, so this is the built-in feedback. To turn it on, add your key in Settings.':navigator.onLine===false?'No signal, so this is the built-in feedback.':'Built-in feedback. Tap Ask the coach for more.')}</p>`+(co.offBody?co.offBody():`<h3 class="exh" style="margin-top:0">Check your line</h3>${autoNotes(co.mine).map(a=>`<p>${a}</p>`).join('')}<div class="cks c3">${[co.q,'Fits this person','Kind, not cutting'].map((c,n)=>`<button class="ck" data-cok="${n}" aria-pressed="${co.ck[n]}"><b>${co.ck[n]?'Yes':'Not yet'}</b>${c}</button>`).join('')}</div><p class="note">Check what's true. Be honest, it's how you improve.</p><h3 class="exh">One that works</h3><p class="exl">${esc(co.model)}</p><p>${esc(co.why)}</p>`)
   +(aiOn()&&!co.asked?'<button class="ghost" id="coAsk" style="margin-top:8px;width:100%">Ask the coach</button>':'');
  h.innerHTML=`${co.mine?`<div class="minebub"><span class="who">You wrote</span>${esc(co.mine)}</div>`:''}<section class="panel coach" aria-live="polite">${body}${co.status==='load'?'':`<div class="row">${co.tries<2&&co.mine?'<button class="ghost" id="coRetry">Try it again</button>':''}<button class="go" id="coNext">Next</button></div>`}</section>`;
  if(co.status!=='load')later(()=>{const p=h.querySelector('.panel');if(p)p.scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'nearest'})},300);
@@ -1290,7 +1290,7 @@ function wCoach(host,o){
   next:(k,m,tk)=>{g.tries=1;g.pre='';g.tk=(g.tk||0)+tk;(g.lines=g.lines||[]).push([m,k]);o.next(Math.min(k,2),m)}}));
 }
 
-const VER='2026-12-12c';
+const VER='2026-12-12d';
 if('serviceWorker' in navigator&&/github\.io$|^localhost$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* keep the box you're typing in clear of the keyboard and its floating bar */
 function kbClear(el){const vv=window.visualViewport;if(!vv||!el.isConnected||document.activeElement!==el)return;
