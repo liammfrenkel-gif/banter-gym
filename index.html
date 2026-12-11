@@ -129,6 +129,13 @@ body[data-tier="2"] .crowd .h:nth-child(4n){display:none}
 .ck[aria-pressed=true]{border-color:var(--gold)}.ck[aria-pressed=true] b{color:var(--gold)}
 .cks.c3{grid-template-columns:1fr 1fr 1fr;margin-bottom:12px}.cks.c3 .ck{font-size:13px;padding:8px}.nudge{color:var(--gold)!important}
 .note{margin:6px 0 0;font-size:13px;color:var(--soft)}
+.sess{background:var(--panel);border:2px solid #ffcf3f66;border-radius:20px;padding:16px;margin-top:12px}
+.sess h3{margin:0 0 8px;font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:19px;color:var(--gold)}.sess h3 small{font-family:Rubik,system-ui,sans-serif;font-size:13px;color:var(--soft);margin-left:8px}
+.sess ol{list-style:none;margin:0;padding:0}.sess li{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid #ffffff14}
+.sess li span{width:30px;height:30px;border-radius:50%;background:#ffffff17;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+.sess li b{flex:1;font-weight:600;line-height:1.2}.sess li b small{display:block;font-weight:400;font-size:13px;color:var(--soft)}
+.sess li i{font-style:normal;font-size:13px;color:var(--gold)}.sess li.dn span{background:var(--gold);color:var(--ink)}.sess li.dn b{opacity:.6}
+.sess p{margin:10px 0 0;color:var(--soft);font-size:15px}
 .stuck{display:block;margin:4px auto 0;background:none;color:var(--soft);font-size:14px;min-height:44px;padding:0 12px;text-decoration:underline;text-underline-offset:3px}
 .coach .exh{margin:14px 0 4px;color:var(--gold)}.coach p{margin:0 0 6px}.coload{margin:0;color:var(--soft);animation:pulse 1.2s ease-in-out infinite}@keyframes pulse{50%{opacity:.45}}
 .keyin{width:100%;background:#fff;color:var(--ink);border:0;border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;min-height:48px}
@@ -507,14 +514,15 @@ function confetti(fx){
   c.addEventListener('animationend',()=>c.remove());fx.appendChild(c)}
 }
 
-function pickQ(id,len,n,keep){
+const TIER={'Close friend':0,Sibling:0,Coworker:1,Neighbor:1,'Your date':2,Stranger:2},tr=w=>TIER[w]===undefined?1:TIER[w];
+function pickQ(id,len,n,keep,tier){
  P.seen=P.seen||{};let seen=(P.seen[id]||[]).filter(i=>i<len),all=Array.from({length:len},(_,i)=>i);if(keep)all=all.filter(keep);
- let q=shuf(all.filter(i=>!seen.includes(i))).slice(0,n);
+ let q=shuf(all.filter(i=>!seen.includes(i)));if(tier){const k={};q.forEach(i=>k[i]=tier(i)+Math.random()*1.5);q.sort((a,b)=>k[a]-k[b])}q=q.slice(0,n);
  if(q.length<n){seen=[];q=q.concat(shuf(all.filter(i=>!q.includes(i))).slice(0,n-q.length))}
  P.seen[id]=seen.concat(q);save();return q}
 function newSet(tech){
  stopAll();scr='club';setHdr();
- const pool=pickQ('club'+(tech||''),S.length,5,i=>!tech||S[i][0]===tech);
+ const pool=pickQ('club'+(tech||''),S.length,5,i=>!tech||S[i][0]===tech,i=>tr(S[i][2]));
  st={tech:tech||null,q:pool.slice(0,5),i:0,score:0,streak:0,top:0,phase:'write',mine:'',self:null,pick:null,ord:shuf([0,1,2,3]),log:[]};
  shown=0;closeSheet();renderRound();window.scrollTo(0,0);
 }
@@ -685,10 +693,33 @@ function renderHome(){
  const tile=(id,i)=>{const x=GAMES.find(y=>y.id===id),b=x.b();return `<button class="gtile" data-go="${x.id}" style="--i:${i}"><span class="gicon" style="--c:${x.c}"><svg viewBox="0 0 36 36" fill="currentColor" aria-hidden="true">${x.ic}</svg></span><h3>${x.n}</h3><p>${SHORT[x.id]}</p><span class="best ${played(x.id)?'dn':''}">${played(x.id)?'Done today':b?'Best '+esc(b):''}</span></button>`};
  $('main').innerHTML=stage(`<div class="marq"><span class="mq">Tonight's lineup</span><p>${left?`${left} of ${GAMES.length} games still pay full Laughs today.`:'Every game played today. Replays pay half.'}</p></div>`,'enter short')+
  careerHome()+
- `<button class="upnext" data-go="${nx.id}"><span><small>Up next</small><b>${nx.n}</b><em>${esc(nx.d)}</em></span><i>Play</i></button>`+
+ sessHome()+
  (m?`<section class="mission" style="animation-delay:.3s"><h3>Your mission</h3><p><strong>${esc(mTitle(m.tech))}.</strong> ${esc(MISSION[m.tech])}</p><button id="doneBtn">I did it (+150 Laughs)</button></section>`:'')+
  `<h2 class="gh">All games</h2><div class="ggrid">${['club','compl','role','dbl','yes','cb','fu','box','chain','split','room'].map(tile).join('')}</div>`;
 }
+
+/* Daily session: a warm-up, one core move, one live round */
+const CORE=['yes','fu','compl','box','dbl','cb','role'],STEPN=['Warm-up','Today\'s move','Live round'];
+const INTRO={yes:()=>[TG.yes.why,TG.yes.tip],fu:()=>[TG.fu.why,TG.fu.tip],cb:()=>[TG.cb.why,TG.cb.tip],compl:()=>[T.compl.h,'Example: '+T.compl.e],box:()=>[T.bound.h,'Example: '+T.bound.e],dbl:()=>[T.double.h,'Example: '+T.double.e],role:()=>[T.role.h,'Example: '+T.role.e]};
+const gname=id=>GAMES.find(y=>y.id===id).n;
+function daily(){
+ const t=dkey();if(P.daily&&P.daily.d===t)return P.daily;
+ const last=id=>{for(let i=P.hist.length-1;i>=0;i--)if(P.hist[i].g===id)return i;return -1};
+ const sc=id=>{const a=P.hist.filter(x=>x.g===id).slice(-3);return a.length?a.reduce((x,y)=>x+y.p,0)/a.length:-1};
+ P.dc=P.dc||[];const core=CORE.filter(x=>!P.dc.includes(x)).sort((a,b)=>sc(a)-sc(b)||last(a)-last(b))[0];
+ P.dc=P.dc.concat(core).slice(-3);const n=P.dn||0;P.dn=n+1;
+ P.daily={d:t,s:[last('chain')<=last('split')?'chain':'split',core,n%3===2?'room':'club'],done:[0,0,0]};save();return P.daily}
+function sessHome(){
+ const d=daily(),i=d.done.indexOf(0);
+ return `<section class="sess"><h3>Today's session<small>about 5 minutes</small></h3><ol>${d.s.map((id,n)=>`<li class="${d.done[n]?'dn':''}"><span>${n+1}</span><b>${gname(id)}<small>${STEPN[n]}</small></b><i>${d.done[n]?'Done':''}</i></li>`).join('')}</ol>${i<0?'<p>Session done. A new one is ready tomorrow. Any game below is open for extra practice.</p>':`<button class="go" data-sess="1">${d.done.some(Boolean)?'Continue':'Start'}</button>`}</section>`}
+function sessAfter(gid){
+ const d=daily(),n=d.s.indexOf(gid);if(n<0||(gid==='club'&&st&&st.tech))return '';
+ d.done[n]=1;save();const i=d.done.indexOf(0);
+ return i<0?'<section class="sess"><h3>Session done</h3><p style="margin:0">That\'s today\'s three. A new session is ready tomorrow.</p></section>':`<button class="go" data-sess="1">Next up: ${gname(d.s[i])}</button>`}
+function startSess(){const d=daily(),i=d.done.indexOf(0);if(i<0){go('home');return}if(i===1)intro(d.s[i]);else go(d.s[i])}
+function intro(id){
+ stopAll();closeSheet();co=null;scr='intro';setHdr();setPills('');const t=INTRO[id]();
+ $('main').innerHTML=stage(`<div class="marq"><span class="mq">${esc(gname(id))}</span><p>Today's move</p></div>`,'enter short')+`<section class="panel"><p>${esc(t[0])}</p><p class="exl">${esc(t[1])}</p><button class="go" data-go="${id}">Start</button></section>`;window.scrollTo(0,0)}
 
 /* Shared result screen */
 function result(o){
@@ -879,7 +910,7 @@ const CU=[
  ['Close friend','They\'ve been learning Spanish for a year and just ordered for the table in Spanish.','You ordered all of that without blinking. A year ago you were on "hola".','Your Spanish is so good. You sounded really natural.','That was great. You almost sounded local, apart from the accent.','Showing them how far they\'ve come is the compliment. The accent comment takes it straight back.']
 ];
 const CTAG=['Lands +2','Still nice +1','Misses'];
-function startCompl(){g={mine:null,re:complBelow,q:pickQ('compl',CU.length,5),i:0,score:0,pick:null,ord:shuf([0,1,2]),log:[]};complRound(true)}
+function startCompl(){g={mine:null,re:complBelow,q:pickQ('compl',CU.length,5,null,i=>tr(CU[i][0])),i:0,score:0,pick:null,ord:shuf([0,1,2]),log:[]};complRound(true)}
 function complPills(b){setPills(`<span class="pill">${g.i+1}/5</span><span class="pill ${b?'bump':''}">Score <b>${g.score}</b></span>`)}
 function complRound(first){
  const c=CU[g.q[g.i]];complPills(false);
@@ -935,7 +966,7 @@ const BX=[
  ['ans','Close friend','They ask: "What do you want for your birthday?"','No big list, but I\'d love a real lunch somewhere with you.','Oh, you know me, I\'m happy with whatever you choose.','Honestly, I\'d rather just skip it this year.','A small, concrete answer is easier for them to act on than "anything".']
 ];
 const BTAG={ask:['Easy to answer +2','Goes nowhere +1','Too much pressure'],ans:['Keeps it moving +2','Stalls +1','Dead end']};
-function startBox(){g={mine:null,re:boxBelow,q:pickQ('box',BX.length,5),i:0,score:0,pick:null,ord:shuf([0,1,2]),log:[]};boxRound(true)}
+function startBox(){g={mine:null,re:boxBelow,q:pickQ('box',BX.length,5,null,i=>tr(BX[i][1])),i:0,score:0,pick:null,ord:shuf([0,1,2]),log:[]};boxRound(true)}
 function boxRound(first){
  const c=BX[g.q[g.i]];setPills(`<span class="pill">${g.i+1}/5</span><span class="pill">Score <b>${g.score}</b></span>`);
  $('main').innerHTML=stage(`<span class="room">${esc(c[1])}</span><div class="them scene">${esc(c[2])}</div>`,first?'enter':'')+'<div id="gB"></div>';boxBelow();
@@ -969,11 +1000,15 @@ const RP=[
  {who:'Coworker',ctx:'A coworker finds the missing file everyone had been hunting for.',line:'It was in a folder called "misc 2".',s:[['That was real detective work.','Oh good, thanks for tracking it down.','Misc 2? That sounds like one of your folders.'],['You\'re the office detective.','You\'re good at finding things.','The office snoop.'],['So, detective, what\'s the next case on your desk?','So, which drive was it on in the end?','So, what else have you been digging through?']]},
  {who:'Sibling',ctx:'Your sibling wraps a present with perfect corners.',line:'I watched one video.',s:[['That is beautifully done.','That looks really neat, nice job.','All that effort for something that gets ripped open.'],['You\'re a professional gift wrapper now.','You\'re the neat one in this family.','Still the family perfectionist, I see.'],['So what are your rates in December? I have a pile.','So, which video did you watch?','So, did you spend this long on the actual gift?']]},
  {who:'Stranger',ctx:'At the dog park, someone\'s dog does a trick on command.',line:'She only does it when there are treats.',s:[['That was impressive.','Aw, she\'s very well behaved.','So she only listens when she\'s paid.'],['You two are clearly a circus act.','You\'re obviously a patient trainer.','A dog with her owner fully trained.'],['So when does the tour start, and who\'s the manager?','So, how long did that take to teach?','So, what does she do when the treats run out?']]},
- {who:'Close friend',ctx:'Your friend gets everyone at the table to agree on a movie in under a minute.',line:'Done. Starts at eight.',s:[['That was masterful.','Good, glad that\'s finally decided.','You just picked the one you wanted.'],['You\'re a hostage negotiator.','You\'re the decisive one tonight.','The group dictator.'],['So, negotiator, can you get us the good seats too?','So, which theater is it showing at?','So, do the rest of us get a vote next time?']]}
+ {who:'Close friend',ctx:'Your friend gets everyone at the table to agree on a movie in under a minute.',line:'Done. Starts at eight.',s:[['That was masterful.','Good, glad that\'s finally decided.','You just picked the one you wanted.'],['You\'re a hostage negotiator.','You\'re the decisive one tonight.','The group dictator.'],['So, negotiator, can you get us the good seats too?','So, which theater is it showing at?','So, do the rest of us get a vote next time?']]},
+ {"who":"Coworker","ctx":"Your coworker remembers everyone's birthday and always brings a card.","line":"I got a card for Sam. Sign it before lunch.","s":[["You never miss one of these.","",""],["The office birthday department.","",""],["So who's next on the list, boss?","",""]]},
+ {"who":"Close friend","ctx":"Your friend orders for the whole table and everything is great.","line":"Trust me, you'll like it.","s":[["You always pick the right thing.","",""],["Our personal food critic.","",""],["So what are we having for dessert, chef?","",""]]},
+ {"who":"Your date","ctx":"Your date catches a glass you knocked off the table.","line":"Got it!","s":[["Those are some quick hands.","",""],["A secret superhero, apparently.","",""],["Do you take requests, or only emergencies?","",""]]},
+ {"who":"Sibling","ctx":"Your sibling packed snacks, chargers and a first-aid kit for a two-hour drive.","line":"I just like to be prepared.","s":[["You think of everything.","",""],["The family's official scout leader.","",""],["What badge do I earn for sitting quietly?","",""]]}
 ];
 const RSTEP=[['Judgment','Step 1. Make a judgment that gives them a value.','A positive judgment sets the scene. It tells them you\'re on their side before the joke starts.'],['Label','Step 2. Give them a label that fits the judgment.','A label turns the judgment into a character. Flattering or silly works. A put-down doesn\'t.'],['Role','Step 3. Pull them into the role with a question.','The question hands them a part to play. Now it\'s a game for two, not a line from you.']];
 const RTAG=['Playful +2','Flat +1','Put-down'];
-function startRole(){g={mine:null,re:roleBelow,q:pickQ('role',RP.length,3),i:0,step:0,picks:[],pick:null,ord:shuf([0,1,2]),score:0,log:[]};roleRound(true)}
+function startRole(){g={mine:null,re:roleBelow,q:pickQ('role',RP.length,3,null,i=>tr(RP[i].who)),i:0,step:0,picks:[],pick:null,ord:shuf([0,1,2]),score:0,log:[]};roleRound(true)}
 function rolePills(b){setPills(`<span class="pill">${g.i+1}/3</span><span class="pill ${b?'bump':''}">Score <b>${g.score}</b></span>`)}
 function roleRungs(){const r=RP[g.q[g.i]];return `<div class="rungs">${RSTEP.map((x,n)=>`<div class="rung ${n===g.step&&g.pick===null?'on':''}"><b>${x[0]}</b><span>${g.own&&g.own[n]?esc(g.own[n]):g.picks[n]!==undefined?esc(r.s[n][0]):n===g.step?'Your pick...':''}</span></div>`).join('')}</div>`}
 function roleRound(first){
@@ -1013,10 +1048,16 @@ const DA=[
  ['Coworker','How was the wedding?','Your cousin got married. It rained, and the speeches ran long.',['Wet, long, and somehow still beautiful.','It was good, thanks. A nice day overall.','Ceremony at two, but the photographer was late, so the meal ran to six.'],'Long?',['The best man spoke for twenty-five minutes. By the end we knew his whole life story too. Been to any good ones lately?','Yeah, the speeches ran kind of long.','Well, traditionally there are three speeches, starting with the father of the bride.'],'Three words made them curious. One good detail and a question back keeps it a conversation.'],
  ['Your date','Where did you grow up?','A small beach town where nothing happened.',['A beach town where the big event was the tide coming in.','In a small town on the coast.','A town of about nine thousand. Fishing at first, then tourism from the sixties.'],'Did you like it?',['Loved it as a kid, couldn\'t wait to leave at sixteen, and now I miss the fries. Where was home for you?','It was okay. Quiet, mostly.','Depends. The town struggled economically once the fishing rules changed.'],'The quick version paints a picture. The follow-up gets a little honesty and a question in return.'],
  ['Close friend','How\'s the new job?','You like the team. The commute is long.',['Great people, terrible train. I\'m calling it a draw.','It\'s fine. The people are nice.','Up at six, the 6:52 train, stand-up at nine, then one-on-ones until lunch.'],'What are the people like?',['My manager actually listens, which I didn\'t know was allowed. And one guy brings in bread he bakes. How\'s yours going?','Nice. Everyone\'s been friendly so far.','Fourteen of us across three teams, with slightly odd reporting lines.'],'Short verdict first. When they pick the part they care about, give that part some color.'],
- ['Neighbor','Been up to much?','You repainted the kitchen yourself. It took three weekends.',['I painted the kitchen. The kitchen won the first two rounds.','Not much. Just some decorating.','I washed the walls, filled the cracks, then two coats of primer before paint.'],'What color did you go for?',['A green that looked calm on the card and looks like a frog on the wall. I\'m growing to love it. Have you done yours?','Green. A sort of mid green.','A semi-gloss, because kitchens get steamy and a matte finish marks easily.'],'A joke at your own expense is safe with anyone. Save the method for someone who asks how.']
+ ['Neighbor','Been up to much?','You repainted the kitchen yourself. It took three weekends.',['I painted the kitchen. The kitchen won the first two rounds.','Not much. Just some decorating.','I washed the walls, filled the cracks, then two coats of primer before paint.'],'What color did you go for?',['A green that looked calm on the card and looks like a frog on the wall. I\'m growing to love it. Have you done yours?','Green. A sort of mid green.','A semi-gloss, because kitchens get steamy and a matte finish marks easily.'],'A joke at your own expense is safe with anyone. Save the method for someone who asks how.'],
+ ["Stranger","So what do you do for work?","You are a dentist.",["I get paid to tell people to floss.","",""],"Ha, do people actually listen?",["About half. I do checkups and fillings at a small practice downtown, and I like getting to know the regulars.","",""],"They asked for more, so now a few real details are welcome. Keep it to two or three sentences."],
+ ["Coworker","How was your vacation?","You went to the beach for a week and got badly sunburned on day one.",["Relaxing, once I stopped glowing in the dark.","",""],"Oh no, sunburn?",["Day one, of course. After that I lived under an umbrella with a book, and that turned out to be the best part.","",""],"They asked for more, so now a few real details are welcome. Keep it to two or three sentences."],
+ ["Your date","Do you have any hobbies?","You started pottery classes two months ago and your bowls come out lopsided.",["I make bowls that soup is afraid of.","",""],"Wait, like pottery?",["Yes, I started classes two months ago. Everything comes out a little crooked, but it's the one hour a week I don't look at my phone.","",""],"They asked for more, so now a few real details are welcome. Keep it to two or three sentences."],
+ ["Neighbor","How's the new job going?","You started three weeks ago and are still learning everyone's names.",["Good. I know where the coffee is and about four names.","",""],"Only four?",["It's a big team. I've been there three weeks and the work is interesting, so the names will come.","",""],"They asked for more, so now a few real details are welcome. Keep it to two or three sentences."],
+ ["Close friend","How was the date?","It went well and you talked for three hours.",["They laughed at my jokes, so clearly something is wrong with them.","",""],"So you're seeing them again?",["I think so. We talked for three hours and I didn't check the time once.","",""],"They asked for more, so now a few real details are welcome. Keep it to two or three sentences."],
+ ["Sibling","What are you making for dinner?","You are trying a new curry recipe for the first time.",["An experiment. Keep a pizza number handy.","",""],"What kind of experiment?",["A curry I found online. It calls for about fifteen spices and I own six, so we'll see.","",""],"They asked for more, so now a few real details are welcome. Keep it to two or three sentences."]
 ];
 const DTAG=[['Short and fun +2','Accurate, but flat +1','Way too much'],['Right amount +2','Shuts it down +1','A lecture']];
-function startDouble(){g={mine:null,re:dblBelow,q:pickQ('dbl',DA.length,3),i:0,step:0,first:null,pick:null,ord:shuf([0,1,2]),score:0,log:[]};dblRound(true)}
+function startDouble(){g={mine:null,re:dblBelow,q:pickQ('dbl',DA.length,3,null,i=>tr(DA[i][0])),i:0,step:0,first:null,pick:null,ord:shuf([0,1,2]),score:0,log:[]};dblRound(true)}
 function dblPills(b){setPills(`<span class="pill">${g.i+1}/3</span><span class="pill ${b?'bump':''}">Score <b>${g.score}</b></span>`)}
 function dblRound(first){
  const c=DA[g.q[g.i]];dblPills(false);
@@ -1116,7 +1157,7 @@ function award(gid,pct,typed,rounds,extra){
  const before=rankIdx(P.xp);P.xp+=tot;const after=rankIdx(P.xp);
  P.hist.push(Object.assign({d:t,g:gid,p:Math.round(pct*100),w:typed,n:rounds},extra||{}));if(P.hist.length>300)P.hist=P.hist.slice(-300);
  save();careerInit();
- return awardCard({tot,base,own,repeat,mult,up:after>before});
+ return awardCard({tot,base,own,repeat,mult,up:after>before})+sessAfter(gid);
 }
 function bar(){const i=rankIdx(P.xp),nx=RANKS[i+1];const pc=nx?Math.round(100*(P.xp-RANKS[i][0])/(nx[0]-RANKS[i][0])):100;
  return `<div class="xbar"><i style="width:${pc}%"></i></div><p class="xnext">${nx?`${(nx[0]-P.xp).toLocaleString()} Laughs to ${nx[1]}`:'Top of the bill'}</p>`}
@@ -1232,7 +1273,7 @@ const TG={
    {who:'Sibling',line:'I\'ve started volunteering at the animal shelter.',kw:[],ex:['What do they have you doing?','Any animal you\'re tempted to take home?']}
   ]}
 };
-function startT(id){const t=TG[id];g={t,q:pickQ(id,t.items.length,5),i:0,score:0,phase:'write',mine:'',ck:[false,false],log:[]};tRound(true)}
+function startT(id){const t=TG[id];g={t,q:pickQ(id,t.items.length,5,null,i=>tr(t.items[i].who)),i:0,score:0,phase:'write',mine:'',ck:[false,false],log:[]};tRound(true)}
 function tPills(b){setPills(`<span class="pill">${g.i+1}/5</span><span class="pill ${b?'bump':''}">Score <b>${g.score}</b></span>`)}
 function tRound(first){
  const x=g.t.items[g.q[g.i]];tPills(false);
@@ -1331,7 +1372,7 @@ function wCoach(host,o){
   next:(k,m,tk)=>{g.tries=1;g.pre='';g.tk=(g.tk||0)+tk;(g.lines=g.lines||[]).push([m,k]);o.next(Math.min(k,2),m)}}));
 }
 
-const VER='2026-12-12i';
+const VER='2026-12-13a';
 if('serviceWorker' in navigator&&/github\.io$|^localhost$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* keep the box you're typing in clear of the keyboard and its floating bar */
 function kbClear(el){const vv=window.visualViewport;if(!vv||!el.isConnected||document.activeElement!==el)return;
@@ -1354,6 +1395,7 @@ document.addEventListener('input',e=>{const n=e.target.dataset&&e.target.dataset
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
  if(b.dataset.tab){const t=b.dataset.tab;if(t==='moves'||t==='settings')openSheet(t);else go(t)}
+ else if(b.dataset.sess)startSess();
  else if(b.dataset.go)go(b.dataset.go);
  else if(b.dataset.br!==undefined)bridgeRate(+b.dataset.br);
  else if(b.dataset.wd!==undefined)splitTap(+b.dataset.wd,b);
