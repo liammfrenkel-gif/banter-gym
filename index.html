@@ -1238,7 +1238,7 @@ Reply with only a JSON object and no other text:
 {"verdict":"lands"|"close"|"miss"|"harsh","tip":"...","line":"..."}
 verdict: lands = does the move and would work as written. close = right idea, needs one change. miss = does not do the move, or would fall flat. harsh = could sting or embarrass them.
 tip: one sentence, at most 15 words, specific to their words: the one thing to change, or what to keep doing if it lands.
-line: what you would have said in this exact situation. If any move is fine, build on the kind of joke the player was going for. At most 20 words. Your own line, not the example and not a rewrite of theirs.`;
+line: your own best reply to this exact situation, written fresh as if you had never seen the player's line. Do not reuse their idea, wording or angle. If any move is fine, use whichever move fits this person and room best. Otherwise use the move being practiced. At most 20 words. Your own line, not the example and not a rewrite of theirs.`;
 async function askCoach(c,signal){
  const u=`Practicing: ${c.kind}\n${c.free?"One move that could work here, only a suggestion: ":"How the move works: "}${c.move}\nTalking to: ${c.who}\nSituation: ${c.sit}\n${c.ask?'Task: '+c.ask+'\n':''}${c.free?"One strong example, though other approaches are just as good":"A strong example, for calibration only"}: ${c.model}\nThe player's line: """${c.mine}"""`;
  const body={model:'claude-haiku-5-5',max_tokens:200,system:COACH_SYS,messages:[{role:'user',content:u}],thinking:{type:'disabled'},output_config:{effort:'low'}};
@@ -1290,7 +1290,7 @@ function wCoach(host,o){
   next:(k,m,tk)=>{g.tries=1;g.pre='';g.tk=(g.tk||0)+tk;(g.lines=g.lines||[]).push([m,k]);o.next(Math.min(k,2),m)}}));
 }
 
-const VER='2026-12-12f';
+const VER='2026-12-12g';
 if('serviceWorker' in navigator&&/github\.io$|^localhost$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* keep the box you're typing in clear of the keyboard and its floating bar */
 function kbClear(el){const vv=window.visualViewport;if(!vv||!el.isConnected||document.activeElement!==el)return;
