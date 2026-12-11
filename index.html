@@ -497,7 +497,7 @@ function renderBelow(focus){
   b.innerHTML=`<section class="panel"><div class="ph"><label for="mineIn">Your comeback</label>${P.timer?`<div class="ring" id="ring"><svg viewBox="0 0 46 46"><circle class="tr" cx="23" cy="23" r="18"/><circle class="pr" id="ringP" cx="23" cy="23" r="18"/></svg><span id="ringN">${P.timer}</span></div>`:''}</div>
   ${P.pause?`<div class="think" id="think"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="19" r="15" fill="#f0c3a0"/><circle cx="17" cy="15" r="2.2" fill="#1d1412"/><circle cx="28" cy="15" r="2.2" fill="#1d1412"/><path d="M13 10l7 1M25 9l7-1" stroke="#2a1210" stroke-width="2" stroke-linecap="round"/><path d="M18 25h7" stroke="#7a2a1e" stroke-width="2.4" stroke-linecap="round"/><rect x="14" y="29" width="14" height="11" rx="5" fill="#e2ae88"/></svg><span>Two-second pause. What did they just say, and how does it connect to you?</span><i></i></div>`:''}
   <textarea id="mineIn" rows="2" maxlength="220" placeholder="Type what you'd actually say..." autocomplete="off" autocapitalize="sentences" ${P.pause?'disabled':''}>${esc(st.pre||'')}</textarea>
-  <p class="note">${st.tech?"Use":"Any playful reply works. One idea:"} <b>${esc(t.n)}</b>. ${esc(t.h)}</p>
+  ${st.tech?`<p class="note">Use <b>${esc(t.n)}</b>. ${esc(t.h)}</p>`:""}
   <button class="go" id="lockBtn">Get feedback</button><button class="stuck" id="skipBtn">I'm stuck, show me one</button></section>`;
   const ri=st.i;
   if(!P.pause){startTimer();return}
@@ -1290,11 +1290,11 @@ function wCoach(host,o){
   next:(k,m,tk)=>{g.tries=1;g.pre='';g.tk=(g.tk||0)+tk;(g.lines=g.lines||[]).push([m,k]);o.next(Math.min(k,2),m)}}));
 }
 
-const VER='2026-12-12g';
+const VER='2026-12-12h';
 if('serviceWorker' in navigator&&/github\.io$|^localhost$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* keep the box you're typing in clear of the keyboard and its floating bar */
 function kbClear(el){const vv=window.visualViewport;if(!vv||!el.isConnected||document.activeElement!==el)return;
- const lim=vv.offsetTop+vv.height-96,r=el.getBoundingClientRect();if(r.bottom>lim)window.scrollBy({top:r.bottom-lim,behavior:'auto'})}
+ const lim=vv.offsetTop+vv.height-96;let r=el.getBoundingClientRect();const pn=el.closest('.panel'),gb=pn&&pn.querySelector('button.go'),br=gb&&gb.getBoundingClientRect();if(br&&br.bottom-r.top<vv.height-110)r=br;if(r.bottom>lim)window.scrollBy({top:r.bottom-lim,behavior:'auto'})}
 document.addEventListener('focusin',e=>{const el=e.target;if(!el.matches||!el.matches('input,textarea'))return;setTimeout(()=>kbClear(el),350);setTimeout(()=>kbClear(el),800)});
 let upAt=0;
 async function checkUp(manual){
